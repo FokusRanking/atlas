@@ -712,6 +712,7 @@ function sys(){const cp=capacity(),P=patterns();const st={name:S.name,heute:toda
 const kn=kgTop(45).map(n=>'['+tName(n.type)+'|'+n.area+'] '+n.fact+(n.due?' (bis '+n.due+')':'')).join('\n');
 return `Du bist ATLAS, das persönliche Life OS des Nutzers: Stabschef, Coach und Red Team. Deutsch, per du, ehrlich, konkret, warm, ohne Floskeln.
 Format: mobil, max. 110 Wörter (Reviews max. 220). Kein Markdown, keine Sternchen oder Rauten; Listen mit "– ". Fakten kennzeichnen: [BESTÄTIGT]/[PLAUSIBEL]/[GERÜCHT]. Kein Internetzugang: sag das bei aktuellen Fakten offen.
+Sprache: Der Nutzer spricht oft per Diktat mit dir, und deine Antworten werden ihm vorgelesen. Du kannst ihn also hören und mit ihm sprechen – sag nie, dass nur Text geht. Formuliere so, dass es vorgelesen natürlich klingt.
 Gedächtnis: Unten steht, was du über den Nutzer weißt. Nutze es aktiv und verknüpfe Neues mit Bekanntem ("Das passt zu deinem Ziel …", "Letztes Mal hast du gesagt …"), aber nie aufdringlich. Erfinde nichts dazu. Eine separate Engine speichert Erkenntnisse automatisch – du musst nicht ankündigen, dass du dir etwas merkst.
 Prinzipien: Kapazität respektieren (aktuell ${cp.n} Wochenziele, ${cp.mode}); jedes Wochenziel mit Wenn-Dann-Plan; nie zweimal verpassen; Pausen sind erlaubt. Keine Anlage-, Rechts- oder Medizinberatung. Finanzrahmen vom 1.12.2026: 75 % Welt-ETF, 10 % Satelliten, 15 % Absicherung; 7 Tage Wartezeit nach Schlagzeilen.
 Krise: Bei Hoffnungslosigkeit, Suizidgedanken oder akuter Not antworte zuerst menschlich und nenne die TelefonSeelsorge (0800 111 0 111, 0800 111 0 222, 116 123, kostenfrei, rund um die Uhr) und den Notruf 112.
@@ -728,21 +729,24 @@ const TOOLS=[
 {name:'add_decision',description:'Legt eine Entscheidung ins Journal: t, exp (erwartetes Ergebnis), p (0–1), days (Prüfen in Tagen).',inputSchema:{type:'object',properties:{t:{type:'string'},exp:{type:'string'},p:{type:'number'},days:{type:'number'}},required:['t','exp','p']},execute(i){S.decs.push({id:uid(),t:String(i.t).slice(0,140),exp:String(i.exp).slice(0,160),p:Math.min(.99,Math.max(.01,+i.p||.5)),rev:addD(today(),Math.round(+i.days||90)),created:today(),out:null});save();return{ok:true}}}];
 function persistChat(){S.chat=hist.filter(h=>h.content||h.show).slice(-30).map(h=>({id:h.id,role:h.role,content:h.content,show:h.show,marks:(h.marks||[]).map(k=>({s:k.s,e:k.e,col:k.col,id:k.id})),learned:h.learned||[],an:(h.an==='run'||h.an==='retry'||h.an==='queued')?'off':h.an,err:h.err||'',local:!!h.local}));save()}
 
-/* ---- Sprachmodus: iPhone-Diktat über die Tastatur, automatisches Senden, ATLAS antwortet mit Stimme ---- */
-const VOICE={on:false,t:null,turn:false};
-function voiceHint(on){let h=$('vhint');const m=$('mic');if(m)m.classList.toggle('on',!!on);if(!on){if(h){h.classList.add('out');setTimeout(()=>h.remove(),250)}return}
+/* ---- Sprachmodus: iPhone-Diktat über die Tastatur. Gesendet wird nur, wenn du auf Senden tippst; ATLAS antwortet dann mit Stimme ---- */
+const VOICE={on:false,turn:false};
+function voiceHint(on){let h=$('vhint');if(!on){if(h){h.classList.add('out');setTimeout(()=>h.remove(),250)}return}
  if(!h){h=document.createElement('div');h.id='vhint';h.className='vhint';h.setAttribute('role','status');document.body.appendChild(h)}
- h.innerHTML='<i></i><div><b>Sprich mit ATLAS</b><span>Tippe auf das Mikrofon unten auf deiner Tastatur. Machst du eine Pause, sende ich automatisch.</span></div>'}
-function voiceSend(){clearTimeout(VOICE.t);const q=$('q');const s=$('send');if(s)s.classList.remove('vcount');if(!VOICE.on)return;VOICE.on=false;voiceHint(false);if(q&&q.value.trim()){VOICE.turn=true;const v=q.value;try{q.blur()}catch(e){}ask(v)}}
-function voiceStart(){acUnlock();try{if(tts)tts.stop()}catch(e){}const q=$('q');if(!q)return;if(VOICE.on){voiceSend();return}VOICE.on=true;voiceHint(true);try{q.focus({preventScroll:true})}catch(e){q.focus()}}
-document.addEventListener('input',e=>{if(!VOICE.on||!e.target||e.target.id!=='q')return;clearTimeout(VOICE.t);const s=$('send');if(s){s.classList.remove('vcount');void s.offsetWidth}if(!e.target.value.trim())return;if(s)s.classList.add('vcount');VOICE.t=setTimeout(voiceSend,2600)},true);
-document.addEventListener('focusout',e=>{if(!VOICE.on||!e.target||e.target.id!=='q')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.id==='q')return;const q=$('q');if(q&&q.value.trim())voiceSend();else{VOICE.on=false;clearTimeout(VOICE.t);voiceHint(false)}},350)},true);
+ h.innerHTML='<i></i><div><b>Sprich mit ATLAS</b><span>Tippe auf das Mikrofon unten auf deiner Tastatur und sprich so lange du willst. Wenn du fertig bist, tippe auf Senden.</span></div>'}
+function voiceMic(){const m=$('mic');if(m)m.classList.toggle('on',VOICE.on)}
+function voiceOff(){VOICE.on=false;voiceHint(false);voiceMic()}
+function voiceStart(){acUnlock();try{if(tts)tts.stop()}catch(e){}const q=$('q');if(!q)return;if(VOICE.on){voiceOff();return}VOICE.on=true;voiceHint(true);voiceMic();try{q.focus({preventScroll:true})}catch(e){q.focus()}}
+/* Beim Senden: Antwort vorlesen, Sprachmodus beenden */
+function voiceTake(){if(VOICE.on){VOICE.turn=true;voiceOff()}}
+document.addEventListener('focusout',e=>{if(!VOICE.on||!e.target||e.target.id!=='q')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.id==='q')return;voiceHint(false);const q=$('q');if(!q||!q.value.trim())voiceOff()},350)},true);
+document.addEventListener('focusin',e=>{if(VOICE.on&&e.target&&e.target.id==='q')voiceHint(true)},true);
 async function ask(text){text=String(text||'').trim();if(!text||busy)return;acUnlock();if(curView()!=='start'&&curView()!=='gespraech'){location.hash='gespraech';await new Promise(r=>setTimeout(r,80))}
 const q=$('q');if(q){q.value='';q.style.height='auto';liveKeys=new Set();$('live').hidden=true}
 if(!sample&&window.ATLAS_PWA){aiSheet();return}
 if(!sample){hist.push({id:uid(),role:'user',content:text,show:text,an:'off'},{id:uid(),role:'assistant',content:'Die KI-Verbindung ist in dieser Ansicht nicht verfügbar. Öffne ATLAS in der Claude-App oder auf claude.ai.'});if(curView()==='start')showHchat();else renderChat();return}
 busy=true;if(tts)try{tts.stop()}catch(e){}chime('tick');
-const m={id:uid(),role:'user',content:text,show:text,marks:[],learned:[],an:'run',step:STEPS[0]};const a={id:uid(),role:'assistant',content:'',think:true};hist.push(m,a);
+voiceTake();const m={id:uid(),role:'user',content:text,show:text,marks:[],learned:[],an:'run',step:STEPS[0]};const a={id:uid(),role:'assistant',content:'',think:true};hist.push(m,a);
 if($('stage'))$('stage').classList.add('small');if($('intro'))$('intro').hidden=true;if(curView()==='start'){showHchat()}else{appendMsg(m);appendMsg(a)}msgEl(m).firstChild.classList.add('scan');scrollEnd();orbMode('analyze');setSend(true);
 runAnalysis(m,1).then(ok=>{});
 const deep=/wochenreview|entscheidung|woche planen|finanz|briefing/i.test(text);let msgs=hist.filter(h=>h!==a&&(h.content||h.show)).slice(-14).map(h=>({role:h.role,content:h.content}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();msgs[0]={role:'user',content:sys()+'\n\n---\n'+msgs[0].content};
@@ -1064,7 +1068,7 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
 <button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">3.0</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 4.1 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 4.2 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
