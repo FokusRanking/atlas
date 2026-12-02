@@ -8,14 +8,38 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+<script>(function(){var de=document.documentElement,last='';
+function sa(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
+function upd(){if(!document.body)return;var p=document.getElementById('__sat');
+if(!p){p=document.createElement('div');p.id='__sat';p.setAttribute('aria-hidden','true');p.style.cssText='position:absolute;visibility:hidden;pointer-events:none;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(p)}
+var sat=parseFloat(getComputedStyle(p).paddingTop)||0,land=innerWidth>innerHeight,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),ch=de.clientHeight,g=Math.round(full-ch);
+var ok=sa()&&sat>0&&g>0&&Math.abs(g-sat)<=12;window.__gap={standalone:sa(),sat:sat,full:full,ch:ch,ih:innerHeight,g:g,ok:ok};
+var k=ok?g+'':'0';if(k===last)return;last=k;de.style.setProperty('--gap',(ok?g:0)+'px');de.classList.toggle('gapfix',ok);try{dispatchEvent(new Event('resize'))}catch(e){}}
+document.addEventListener('DOMContentLoaded',upd);addEventListener('load',upd);addEventListener('pageshow',upd);
+addEventListener('resize',function(){setTimeout(upd,80)});addEventListener('orientationchange',function(){setTimeout(upd,400)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(upd,120)})})();
+</script>
 <script>/* ATLAS Web-App: ersetzt die Claude-Funktionen durch Geräte- und API-Funktionen */
 (function(){
 window.ATLAS_PWA=true;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const DEFM={quick:'claude-haiku-5-5',default:'claude-sonnet-5-5',complex:'claude-opus-5-5'};
 window.ATLAS_AI={key:()=>LS.get('atlas_key',''),models:()=>{try{return Object.assign({},DEFM,JSON.parse(LS.get('atlas_models','{}')))}catch(e){return Object.assign({},DEFM)}},
-save(key,models){LS.set('atlas_key',String(key||'').trim());LS.set('atlas_models',JSON.stringify(models||{}))},DEFM};
+save(key,models){LS.set('atlas_key',String(key||'').trim());LS.set('atlas_models',JSON.stringify(models||{}))},DEFM,usage:()=>usage()};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+
+/* Verbrauch: echte Token-Zahlen aus jeder API-Antwort, Listenpreise in US-Dollar pro 1 Mio. Token */
+const PRICE=[[/haiku-5-5/,{i:.10,o:.50,cw:.125,cr:.01}],[/sonnet-5-5/,{i:2,o:10,cw:2.5,cr:.10}],[/opus-5-5/,{i:4,o:20,cw:5,cr:.20}],[/haiku/,{i:1,o:5,cw:1.25,cr:.10}],[/sonnet/,{i:3,o:15,cw:3.75,cr:.30}],[/opus/,{i:5,o:25,cw:6.25,cr:.50}]];
+function priceOf(m){for(const[re,p]of PRICE)if(re.test(m||''))return p;return{i:3,o:15,cw:3.75,cr:.30}}
+function dayKey(t){const d=new Date(t||Date.now());return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function track(model,u){if(!u)return;let U;try{U=JSON.parse(LS.get('atlas_usage','{}'))||{}}catch(e){U={}}const k=dayKey();U[k]=U[k]||{};const x=U[k][model]=U[k][model]||{i:0,o:0,cw:0,cr:0,n:0};
+x.i+=+u.input_tokens||0;x.o+=+u.output_tokens||0;x.cw+=+u.cache_creation_input_tokens||0;x.cr+=+u.cache_read_input_tokens||0;x.n++;
+const keys=Object.keys(U).sort();while(keys.length>120)delete U[keys.shift()];LS.set('atlas_usage',JSON.stringify(U))}
+function usage(){let U;try{U=JSON.parse(LS.get('atlas_usage','{}'))||{}}catch(e){U={}}const now=Date.now(),out={today:0,d7:0,d30:0,calls30:0,tok30:0,days30:0,first:null,byModel:{}};
+for(const k of Object.keys(U).sort()){const age=Math.floor((Date.parse(dayKey(now)+'T12:00')-Date.parse(k+'T12:00'))/864e5);if(age<0||age>=30)continue;let dc=0;
+for(const[m,x]of Object.entries(U[k])){const p=priceOf(m);const c=(x.i*p.i+x.o*p.o+x.cw*p.cw+x.cr*p.cr)/1e6;dc+=c;out.calls30+=x.n;out.tok30+=x.i+x.o+x.cw+x.cr;const b=out.byModel[m]=out.byModel[m]||{c:0,n:0};b.c+=c;b.n+=x.n}
+out.d30+=dc;if(age<7)out.d7+=dc;if(age===0)out.today+=dc;if(dc>0){out.days30++;if(!out.first)out.first=k}}
+const span=out.first?Math.min(30,Math.floor((Date.parse(dayKey(now)+'T12:00')-Date.parse(out.first+'T12:00'))/864e5)+1):0;out.span=span;out.proj30=span?out.d30/span*30:0;return out}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function err(code,message,text){const e={code,message:message||code};if(text!=null)e.text=text;return e}
 function normMsgs(input){let m=typeof input==='string'?[{role:'user',content:input}]:input.map(x=>({role:x.role,content:String(x.content)}));const out=[];m.forEach(x=>{const l=out[out.length-1];if(l&&l.role===x.role&&typeof l.content==='string')l.content+='\n\n'+x.content;else out.push(Object.assign({},x))});while(out.length&&out[0].role!=='user')out.shift();return out}
@@ -23,7 +47,7 @@ async function api(body,signal){const key=window.ATLAS_AI.key();if(!key)throw er
 try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})}
 catch(e){if(e&&e.name==='AbortError')throw err('cancelled');throw err('upstream_error','Keine Verbindung: '+(e&&e.message||e))}
 let j=null;try{j=await r.json()}catch(e){}
-if(!r.ok){const m=j&&j.error&&j.error.message||('HTTP '+r.status);if(r.status===401||r.status===403)throw err('auth','API-Schlüssel ungültig: '+m);if(r.status===429)throw err('rate_limited',m);if(r.status===400&&/model/i.test(m))throw err('model',m);if(r.status===400)throw err('invalid_request',m);throw err('upstream_error',m)}return j}
+if(!r.ok){const m=j&&j.error&&j.error.message||('HTTP '+r.status);if(r.status===401||r.status===403)throw err('auth','API-Schlüssel ungültig: '+m);if(r.status===429)throw err('rate_limited',m);if(r.status===400&&/model/i.test(m))throw err('model',m);if(r.status===400)throw err('invalid_request',m);throw err('upstream_error',m)}try{track(body.model,j&&j.usage)}catch(e){}return j}
 async function reveal(full,from,onText,signal){if(!onText)return;let i=from;while(i<full.length){if(signal&&signal.aborted)throw err('cancelled',null,full.slice(0,i));const step=Math.max(6,Math.round((full.length-i)/60));const j=Math.min(full.length,i+step);onText({text:full.slice(0,j),delta:full.slice(i,j)});i=j;await sleep(22)}}
 async function sample(input,opts){opts=opts||{};const M=window.ATLAS_AI.models();const model=opts.model||M[opts.modelTier]||M.default;const messages=normMsgs(input);if(!messages.length)throw err('invalid_request','Leere Eingabe');
 const tools=(opts.tools||[]).map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}}));let text='',shown=0;
@@ -276,6 +300,12 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border-bottom:.5px solid var(--sep)}td.r{text-align:right}tr:last-child td{border:0}
 .lc{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.orb,.orb.think,.orb.speak,.aura i,.rv,.msg,.lc,.lv.pop,.kq.fresh,.bub.scan::after,.cico,.shim{animation:none}.stage,.stage canvas,.cap{transition:none}.sheet,.toast,.sw::after{transition:none}}
+html.gapfix .tabbar{bottom:calc(-1*var(--gap))}
+html.gapfix .map{bottom:calc(50px + env(safe-area-inset-bottom) - var(--gap))}
+html.gapfix .sheet{bottom:calc(-1*var(--gap))}
+html.gapfix .scrim,html.gapfix .ob,html.gapfix .aura{bottom:calc(-1*var(--gap))}
+html.gapfix #fx{height:calc(100vh + var(--gap))}
+html.gapfix .composer{bottom:calc(58px + env(safe-area-inset-bottom) - var(--gap))}
 </style>
 </head>
 <body>
@@ -913,7 +943,7 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
 <button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">3.0</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 3.0 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 3.1 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
@@ -930,11 +960,16 @@ function aiSheet(){const M=ATLAS_AI.models();sheet('KI-Verbindung',`<p class="mu
 <section class="card"><label class="lbl" style="margin-top:0" for="aik">API-Schlüssel</label><input class="in" id="aik" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(ATLAS_AI.key())}">
 <p class="muted" style="font-size:13px">Schlüssel erstellen: <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a> → API Keys. Lege dort ein Ausgabenlimit fest.</p>
 <details><summary>Modelle (Fortgeschritten)</summary><label class="lbl" for="aiq">Schnell (Analyse, Gespräch)</label><input class="in" id="aiq" value="${esc(M.quick)}" autocapitalize="off" spellcheck="false"><label class="lbl" for="aid">Gründlich (Reviews, Entscheidungen)</label><input class="in" id="aid" value="${esc(M.default)}" autocapitalize="off" spellcheck="false"><label class="lbl" for="aic">Maximal</label><input class="in" id="aic" value="${esc(M.complex)}" autocapitalize="off" spellcheck="false"></details>
-<div style="margin-top:12px"><button class="btn sec" type="button" id="aitest">Verbindung testen</button></div><p id="aires" class="muted" style="font-size:14px;white-space:pre-wrap"></p></section>`,()=>{ATLAS_AI.save($('aik').value,{quick:$('aiq').value.trim()||ATLAS_AI.DEFM.quick,default:$('aid').value.trim()||ATLAS_AI.DEFM.default,complex:$('aic').value.trim()||ATLAS_AI.DEFM.complex});toast('Gespeichert – ATLAS startet neu');setTimeout(()=>location.reload(),700)},'Sichern');
+<div style="margin-top:12px"><button class="btn sec" type="button" id="aitest">Verbindung testen</button></div><p id="aires" class="muted" style="font-size:14px;white-space:pre-wrap"></p></section>${usageCard()}`,()=>{ATLAS_AI.save($('aik').value,{quick:$('aiq').value.trim()||ATLAS_AI.DEFM.quick,default:$('aid').value.trim()||ATLAS_AI.DEFM.default,complex:$('aic').value.trim()||ATLAS_AI.DEFM.complex});toast('Gespeichert – ATLAS startet neu');setTimeout(()=>location.reload(),700)},'Sichern');
 shClick=async e=>{if(e.target.id!=='aitest')return;const b=e.target,o=$('aires');const old=ATLAS_AI.key(),oldM=localStorage.getItem('atlas_models');ATLAS_AI.save($('aik').value,{quick:$('aiq').value.trim(),default:$('aid').value.trim(),complex:$('aic').value.trim()});b.disabled=true;b.textContent='Teste …';o.textContent='';
 try{const s=await claude.use('sample');if(!s)throw{message:'Kein Schlüssel eingetragen'};const t0=performance.now();const r=await s('Antworte nur mit dem Wort: Verbunden',{modelTier:'quick'});const r2=await s.json('Gib nur dieses JSON aus: {"ok":true}',{modelTier:'default'});o.textContent='Schnelles Modell: '+r.text.trim().slice(0,40)+'\nGründliches Modell: '+(r2&&r2.ok?'Verbunden':'Antwort unklar')+'\nDauer: '+Math.round(performance.now()-t0)+' ms';o.style.color='var(--green)'}
 catch(x){o.textContent='Fehler: '+(x&&x.message||x&&x.code||x);o.style.color='var(--red)'}
 ATLAS_AI.save(old,oldM?JSON.parse(oldM):{});b.disabled=false;b.textContent='Verbindung testen'}}
+function usageCard(){const u=ATLAS_AI.usage();const f=v=>v<0.01&&v>0?'< 0,01 $':v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
+const mods=Object.entries(u.byModel).sort((a,b)=>b[1].c-a[1].c).map(([m,x])=>`<div class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>${esc(m.replace('claude-',''))} · ${x.n} ${x.n===1?'Anfrage':'Anfragen'}</span><span>${f(x.c)}</span></div>`).join('');
+return `<section class="card"><h3 style="margin:0 0 8px;font-size:17px">Verbrauch</h3>${u.calls30?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><div style="font-size:20px;font-weight:700">${f(u.today)}</div><div class="muted" style="font-size:12px">heute</div></div><div><div style="font-size:20px;font-weight:700">${f(u.d7)}</div><div class="muted" style="font-size:12px">7 Tage</div></div><div><div style="font-size:20px;font-weight:700">${f(u.d30)}</div><div class="muted" style="font-size:12px">30 Tage</div></div></div>
+<p class="muted" style="font-size:13px;margin:10px 0 6px">Hochrechnung auf 30 Tage: <b style="color:var(--label)">${f(u.proj30)}</b> · ${u.calls30} ${u.calls30===1?'Anfrage':'Anfragen'}, ${Math.round(u.tok30/1000).toLocaleString('de-DE')} Tsd. Token</p>${mods}`:'<p class="muted" style="margin:0;font-size:14px">Noch keine Anfragen gezählt. Ab jetzt misst ATLAS jede Anfrage.</p>'}
+<p class="muted" style="font-size:12px;margin:8px 0 0">Berechnet aus den echten Token-Zahlen jeder Antwort und den Listenpreisen von Anthropic in US-Dollar. Maßgeblich ist die Abrechnung in der Console.</p></section>`}
 function impStart(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let v;try{v=JSON.parse(await f.text())}catch(e){toast('Datei ist kein gültiger ATLAS-Export');return}if(!v||typeof v!=='object'||!(v.scores||v.kg||v.checks)){toast('Datei ist kein gültiger ATLAS-Export');return}
 const n=(v.kg&&v.kg.nodes||[]).length,c=(v.checks||[]).length;sheet('Daten importieren',`<section class="card"><p style="margin-top:0">Die Datei enthält <b>${n}</b> Details im Atlas, <b>${c}</b> Check-ins und ${(v.decs||[]).length} Entscheidungen.</p><p class="muted">Was jetzt auf diesem iPhone gespeichert ist, wird ersetzt.</p><button class="btn" type="button" id="impok">Importieren</button></section>`,null);shClick=e=>{if(e.target.id!=='impok')return;const keep=ATLAS_AI.key();S=migrate(v);S.set.onb=true;save();hist=JSON.parse(JSON.stringify(S.chat||[]));MAP.pos={};MAP.ready=false;closeSheet();route();toast('Import abgeschlossen');ATLAS_AI.save(keep,ATLAS_AI.models())}};i.click()}
 function brier(){const r=S.decs.filter(d=>d.out!=null);if(r.length<1)return null;return{b:r.reduce((s,d)=>s+(d.p-(d.out?1:0))**2,0)/r.length,n:r.length}}
