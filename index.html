@@ -48,6 +48,10 @@ messages.push({role:'assistant',content:j.content});const results=[];for(const u
 messages.push({role:'user',content:results})}
 if(!text.trim())throw err('empty_completion');return{text,truncated:false}}
 function parseAny(t){t=String(t||'').trim();const tp=s=>{try{return JSON.parse(s)}catch(e){return undefined}};let v=tp(t);if(v!==undefined)return v;const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f&&(v=tp(f[1].trim()))!==undefined)return v;const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a&&(v=tp(t.slice(a,b+1)))!==undefined)return v;throw err('invalid_json','Antwort war kein JSON',t)}
+/* Strukturierte Ausgabe: erzwungener Werkzeugaufruf liefert garantiert ein gültiges Objekt */
+sample.tool=async function(input,tool,opts){opts=opts||{};const M=window.ATLAS_AI.models();const model=opts.model||M[opts.modelTier]||M.default;const messages=normMsgs(input);
+ const body={model,max_tokens:opts.max_tokens||8000,messages,tools:[{name:tool.name,description:tool.description||'',input_schema:tool.schema}],tool_choice:{type:'tool',name:tool.name}};
+ const j=await api(body,opts.signal);const u=(j.content||[]).find(b=>b.type==='tool_use');if(j.stop_reason==='max_tokens')throw err('truncated','Antwort wurde abgeschnitten');if(!u||!u.input||typeof u.input!=='object')throw err('invalid_json','Keine strukturierte Antwort');return u.input};
 sample.json=async function(input,opts){const o=Object.assign({},opts||{});delete o.onText;const add='\n\nDeine Antwort wird maschinell als JSON gelesen: gib ausschließlich das JSON aus.';const inp=typeof input==='string'?input+add:input.map((m,i,a)=>i===a.length-1?{role:m.role,content:m.content+add}:m);const r=await sample(inp,Object.assign(o,{max_tokens:o.max_tokens||4000}));return parseAny(r.text)};
 sample.limits=async()=>({maxPromptBytes:262144,tools:{maxCount:16}});
 
@@ -1321,7 +1325,7 @@ function kpInput(){const N=S.kg.nodes.slice().sort((a,b)=>(b.imp-a.imp)||String(
   lebensrad:S.scores,energie7Tage:e7.n?Math.round(e7.a*10)/10:null,kapazitaet:capacity(),checkins:S.checks.slice(-14).map(x=>({d:x.d,e:x.e,m:x.m,f:x.f})),
   plan:{vision:S.vision||'',jahresziele:S.year.filter(Boolean),quartal:S.quarter,woche:S.week.goals.filter(g=>g.t).map(g=>({t:g.t,erledigt:!!g.d})),entscheidungen:S.decs.filter(d=>d.out==null).map(d=>d.t)},
   verlauf:c.hist.slice(-20).map(h=>({schritt:h.t,status:h.s==='done'?'erledigt':h.s==='skip'?'zurückgestellt':'in Woche übernommen',am:h.at}))}}
-function kpPrompt(){const inp=kpInput();return `Du bist die Analyse-Engine des Kompass von ATLAS, einem persönlichen zweiten Gehirn. Aufgabe: Aus dem gesamten Wissen über den Nutzer ein präzises Lagebild erstellen und die nächsten Schritte im echten Leben ableiten, die sein Potenzial maximal entfalten und auf sein wichtigstes Ziel einzahlen.
+function kpPrompt(tool){const inp=kpInput();return `Du bist die Analyse-Engine des Kompass von ATLAS, einem persönlichen zweiten Gehirn. Aufgabe: Aus dem gesamten Wissen über den Nutzer ein präzises Lagebild erstellen und die nächsten Schritte im echten Leben ableiten, die sein Potenzial maximal entfalten und auf sein wichtigstes Ziel einzahlen.
 
 DATEN (JSON):
 ${JSON.stringify(inp)}
@@ -1336,7 +1340,7 @@ REGELN
 7. Jede Aussage nennt in "belege" die IDs der Details, auf denen sie beruht (nur IDs aus den Daten). Ohne Beleg: leeres Array.
 8. Deutsch, per du, klar, ohne Floskeln. "warum" in seinen eigenen Worten, wo möglich.
 
-ANTWORT: ausschließlich dieses JSON-Objekt:
+${tool?'ANTWORT: Rufe das Werkzeug kompass_ergebnis auf und fülle alle Felder nach diesem Muster aus.\nMuster:':'ANTWORT: ausschließlich dieses JSON-Objekt:'}
 {"nordstern":{"titel":"max 60 Zeichen","warum":"1–2 Sätze","metrik":{"name":"woran man es misst","ist":"aktueller Stand oder leer","ziel":"Zielwert"},"frist":"YYYY-MM-DD oder null","sicherheit":0.0,"belege":["id"],"wechsel":false},
 "alternativen":[{"titel":"","warum":"","sicherheit":0.0,"belege":[]}],
 "lage":{"zusammenfassung":"2 Sätze","engpass":{"t":"","warum":"","belege":[]},"hebel":{"t":"","warum":"","belege":[]},"staerken":[{"t":"","belege":[]}],"risiken":[{"t":"","belege":[]}],"weglassen":[{"t":"","warum":""}]},
@@ -1345,6 +1349,15 @@ ANTWORT: ausschließlich dieses JSON-Objekt:
 "luecken":[{"frage":"konkrete Frage an den Nutzer","warum":"was dadurch genauer wird","bereich":""}],
 "frage":"die eine wichtigste Frage an den Nutzer jetzt"}
 Mengen: alternativen 0–2, staerken 2–4, risiken 1–3, weglassen 1–3, meilensteine 3 (innerhalb 90 Tagen ab heute), luecken 2–4.`}
+const KP_SCHEMA=(()=>{const S_=t=>({type:'string',description:t});const N_=t=>({type:'number',description:t});const ID={type:'array',items:{type:'string'},description:'IDs der belegenden Details'};const T={type:'object',properties:{t:S_('Aussage'),belege:ID},required:['t','belege']};
+ return{type:'object',properties:{
+  nordstern:{type:'object',properties:{titel:S_('max 60 Zeichen'),warum:S_('1–2 Sätze'),metrik:{type:'object',properties:{name:S_('Messgröße'),ist:S_('aktueller Stand oder leer'),ziel:S_('Zielwert')},required:['name','ist','ziel']},frist:S_('YYYY-MM-DD oder leer'),sicherheit:N_('0 bis 1'),belege:ID,wechsel:{type:'boolean'}},required:['titel','warum','metrik','frist','sicherheit','belege','wechsel']},
+  alternativen:{type:'array',items:{type:'object',properties:{titel:S_(''),warum:S_(''),sicherheit:N_('0 bis 1'),belege:ID},required:['titel','warum','sicherheit','belege']}},
+  lage:{type:'object',properties:{zusammenfassung:S_('2 Sätze'),engpass:{type:'object',properties:{t:S_(''),warum:S_(''),belege:ID},required:['t','warum','belege']},hebel:{type:'object',properties:{t:S_(''),warum:S_(''),belege:ID},required:['t','warum','belege']},staerken:{type:'array',items:T},risiken:{type:'array',items:T},weglassen:{type:'array',items:{type:'object',properties:{t:S_(''),warum:S_('')},required:['t','warum']}}},required:['zusammenfassung','engpass','hebel','staerken','risiken','weglassen']},
+  schritte:{type:'array',items:{type:'object',properties:{titel:S_('max 70 Zeichen, mit Verb'),warum:S_(''),wenn:S_('Auslöser ohne das Wort Wenn'),dann:S_('Handlung ohne das Wort dann'),einstieg:S_('Zwei-Minuten-Handgriff'),horizont:{type:'string',enum:['heute','woche','monat']},bereich:{type:'string',enum:AREAS},wirkung:N_('1–5'),aufwand:N_('1–5'),ausrichtung:N_('1–5'),belege:ID},required:['titel','warum','wenn','dann','einstieg','horizont','bereich','wirkung','aufwand','ausrichtung','belege']}},
+  meilensteine:{type:'array',items:{type:'object',properties:{titel:S_(''),datum:S_('YYYY-MM-DD'),messung:S_('')},required:['titel','datum','messung']}},
+  luecken:{type:'array',items:{type:'object',properties:{frage:S_(''),warum:S_(''),bereich:S_('')},required:['frage','warum','bereich']}},
+  frage:S_('die eine wichtigste Frage jetzt')},required:['nordstern','alternativen','lage','schritte','meilensteine','luecken','frage']}})();
 function kpClean(r){if(!r||typeof r!=='object')throw{code:'form',message:'kein Objekt'};const ids=new Set(S.kg.nodes.map(n=>n.id));const s=(v,m)=>String(v==null?'':v).trim().slice(0,m||300);const B=a=>(Array.isArray(a)?a:[]).map(String).filter(x=>ids.has(x)).slice(0,6);const num=(v,lo,hi,d)=>{v=Math.round(+v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d};const dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v):null;const arr=(a,n)=>(Array.isArray(a)?a:[]).slice(0,n);
  const ns=r.nordstern||{};if(!s(ns.titel))throw{code:'form',message:'Nordstern fehlt'};
  const L=r.lage||{};
@@ -1356,13 +1369,16 @@ function kpClean(r){if(!r||typeof r!=='object')throw{code:'form',message:'kein O
    staerken:arr(L.staerken,4).map(x=>({t:s(x.t,140),belege:B(x.belege)})).filter(x=>x.t),risiken:arr(L.risiken,3).map(x=>({t:s(x.t,140),belege:B(x.belege)})).filter(x=>x.t),weglassen:arr(L.weglassen,3).map(x=>({t:s(x.t,120),warum:s(x.warum,200)})).filter(x=>x.t)},
   schritte:steps,meilensteine:arr(r.meilensteine,4).map(m=>({id:kpHash('m'+s(m.titel,90)),titel:s(m.titel,90),datum:dt(m.datum),messung:s(m.messung,120)})).filter(m=>m.titel),
   luecken:arr(r.luecken,4).map(l=>({frage:s(l.frage,200),warum:s(l.warum,200),bereich:AREAS.includes(l.bereich)?l.bereich:''})).filter(l=>l.frage),frage:s(r.frage,220)}}
+function kpErrText(e){const k=e&&e.code;if(k==='auth')return'Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Mehr → KI-Verbindung.';if(k==='rate_limited')return'Gerade zu viele Anfragen. Versuch es in einer Minute erneut.';if(k==='no_key')return'Es ist noch kein API-Schlüssel hinterlegt.';if(['truncated','invalid_json','form','empty_completion'].includes(k))return'Die Antwort der KI war unvollständig. Ein neuer Versuch klappt meist.';if(k==='upstream_error')return'Anthropic war gerade nicht erreichbar. Versuch es gleich erneut.';return errStr(e)}
 function kpScore(x){return 2*x.wirkung+x.ausrichtung-x.aufwand+(x.horizont==='heute'?1.5:x.horizont==='woche'?.5:0)}
 function kpOpen(){const c=CP();if(!c.res)return[];const e=avgE(3);const low=e.n&&e.a<5;return c.res.schritte.filter(x=>!c.fb[x.id]).map(x=>({x,sc:kpScore(x)-(low?Math.max(0,x.aufwand-2)*1.2:0)})).sort((a,b)=>b.sc-a.sc).map(o=>o.x)}
 function kpNext(){return kpOpen()[0]||null}
 function kpStale(){const c=CP();if(!c.res)return true;const nNew=S.kg.nodes.length-(c.n||0);return c.day!==today()&&nNew>=3}
 async function kpRun(force){if(KP.running)return;if(!sample||typeof sample!=='function'){if(window.ATLAS_PWA&&force)aiSheet();return}if(S.kg.nodes.length<5){if(force)toast('Der Kompass braucht mindestens 5 Details');return}
  KP.running=true;KP.err=null;KP.stage=0;KP.t0=Date.now();clearInterval(KP.tm);KP.tm=setInterval(()=>{KP.stage=Math.min(KP_STAGES.length-1,Math.floor((Date.now()-KP.t0)/3800));kpPaintRun()},500);kpRender();
- try{let r=null,last=null;for(let a=0;a<2&&!r;a++){try{const raw=await sample.json(kpPrompt()+(a?'\n\nWICHTIG: Antworte diesmal nur mit gültigem JSON.':''),{modelTier:'default',max_tokens:7000});r=kpClean(raw)}catch(e){last=e}}if(!r)throw last||{code:'form'};
+ try{let r=null,last=null;const ways=[];if(typeof sample.tool==='function'){ways.push(()=>sample.tool(kpPrompt(true),{name:'kompass_ergebnis',description:'Liefert das vollständige Kompass-Ergebnis.',schema:KP_SCHEMA},{modelTier:'default',max_tokens:8000}));ways.push(()=>sample.tool(kpPrompt(true)+'\n\nFasse dich kürzer: höchstens 7 Schritte, kurze Sätze.',{name:'kompass_ergebnis',description:'Liefert das vollständige Kompass-Ergebnis.',schema:KP_SCHEMA},{modelTier:'default',max_tokens:8000}))}
+ ways.push(()=>sample.json(kpPrompt(false)+'\n\nWICHTIG: Nur gültiges JSON. Verwende in Texten keine geraden Anführungszeichen, nur „ und “.',{modelTier:'default',max_tokens:8000}));
+ for(const w of ways){if(r)break;try{r=kpClean(await w())}catch(e){last=e}}if(!r)throw last||{code:'form'};
   const c=CP();const prevNs=c.res&&c.res.nordstern&&c.res.nordstern.titel;c.res=r;c.at=new Date().toISOString();c.day=today();c.n=S.kg.nodes.length;
   if(!c.ns||!c.ns.confirmed)c.ns={title:r.nordstern.titel,confirmed:false};
   save();KP.running=false;clearInterval(KP.tm);kpRender(true);chime('learn');if(!prevNs)setTimeout(()=>{const el=document.querySelector('.kpns');if(el){const b=el.getBoundingClientRect();burst(b.left+48,b.top+52,'#ffd60a',40)}},450);
@@ -1381,7 +1397,7 @@ function kpRunHtml(){return `<section class="kprun" aria-live="polite"><div clas
 function kpPaintRun(){const el=document.querySelector('.kprun ol');if(!el)return;el.querySelectorAll('li').forEach((li,i)=>li.className=i<KP.stage?'ok':i===KP.stage?'now':'')}
 function kpHtml(){const c=CP(),r=c.res,N=S.kg.nodes.length;let h='';
  if(KP.running)return kpRunHtml();
- if(KP.err)h+=`<div class="banner orange"><div><b>Analyse nicht abgeschlossen</b><p>${esc(errStr(KP.err))}</p><button class="link" type="button" data-kpr="1">Erneut versuchen</button></div></div>`;
+ if(KP.err)h+=`<div class="banner orange"><div><b>Analyse nicht abgeschlossen</b><p>${esc(kpErrText(KP.err))}</p><button class="link" type="button" data-kpr="1">Erneut versuchen</button></div></div>`;
  if(!r){if(N<5)return h+`<section class="kpempty"><div class="kpstar kpbig"></div><h3>Dein Kompass erwacht</h3><p>ATLAS kennt erst ${N} ${N===1?'Detail':'Details'} über dich. Ab 5 Details erkennt er dein wichtigstes Ziel und leitet deine nächsten Schritte ab.</p><button class="btn" type="button" data-kpchat="Was ist gerade das größte Ziel in meinem Leben, und warum? Frag mich gezielt danach.">Mit ATLAS darüber sprechen</button></section>`;
   return h+`<section class="kpempty"><div class="kpstar kpbig"></div><h3>Bereit für deinen Kompass</h3><p>ATLAS kennt ${N} Details und ${S.kg.links.length} Verknüpfungen. Er erkennt daraus dein wichtigstes Ziel, deinen größten Engpass und die Schritte mit der stärksten Wirkung.</p><button class="btn" type="button" data-kpr="1">Kompass berechnen</button><p class="foot" style="margin-top:10px">Etwa 20–40 Sekunden · ca. 0,04 $</p></section>`}
  const ns=r.nordstern,conf=c.ns&&c.ns.confirmed,title=conf?c.ns.title:ns.titel;
