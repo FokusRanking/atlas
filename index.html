@@ -66,6 +66,33 @@ const STANDALONE=navigator.standalone===true||!!(window.matchMedia&&matchMedia('
 const SR=STANDALONE?null:(window.SpeechRecognition||window.webkitSpeechRecognition);let dict=null;
 if(SR){let rec=null,cbP=null,cbF=null,cbS=null;dict={start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=false;rec.onstart=()=>{cbS&&cbS({state:'listening'});res()};rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}if(part&&cbP)cbP({text:part});if(fin&&cbF)cbF({text:fin.trim()})};rec.onerror=e=>{cbS&&cbS({state:'idle',reason:e.error});if(e.error==='not-allowed')rej(err('not_granted'))};rec.onend=()=>{clearTimeout(wd);cbS&&cbS({state:'idle',reason:'stopped'})};try{speechSynthesis.cancel()}catch(e){}const wd=setTimeout(()=>{try{rec.abort()}catch(e){}cbS&&cbS({state:'idle',reason:'timeout'});rej(err('unavailable'))},4000);const os=rec.onstart;rec.onstart=()=>{clearTimeout(wd);os()};rec.start()}catch(e){rej(err('unavailable'))}})},stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()},onPartial(cb){cbP=cb},onFinal(cb){cbF=cb},onState(cb){cbS=cb}}}
 
+/* Live-Spracherkennung über Deepgram (eigener Schlüssel, nur auf diesem iPhone gespeichert) */
+window.ATLAS_STT={key:()=>LS.get('atlas_dg',''),save(k){LS.set('atlas_dg',String(k||'').trim())}};
+const WORKLET=`class P extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.acc=0;this.buf=[];this.lv=0}
+process(inp){const ch=inp[0]&&inp[0][0];if(!ch)return true;let s=0;for(let i=0;i<ch.length;i++){s+=ch[i]*ch[i];this.acc+=1;if(this.acc>=this.r){this.acc-=this.r;const v=Math.max(-1,Math.min(1,ch[i]));this.buf.push(v<0?v*32768:v*32767)}}
+this.lv=Math.sqrt(s/ch.length);if(this.buf.length>=1600){const a=new Int16Array(this.buf);this.buf=[];this.port.postMessage({pcm:a.buffer,lv:this.lv},[a.buffer])}return true}}registerProcessor('atlas-pcm',P);`;
+function sttLive(){let ws=null,ctx=null,stream=null,node=null,src=null,finals=[],interim='',queue=[],open=false,closed=false,cb={},doneRes=null;
+ const text=()=>(finals.join(' ')+(interim?(finals.length?' ':'')+interim:'')).replace(/\s+/g,' ').trim();
+ function send(buf){if(closed)return;if(open&&ws.readyState===1)ws.send(buf);else queue.push(buf)}
+ function cleanup(){try{node&&node.disconnect();src&&src.disconnect()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{ctx&&ctx.close()}catch(e){}node=src=stream=ctx=null}
+ return{async start(o){cb=o||{};const key=window.ATLAS_STT.key();if(!key)throw err('no_key');
+  /* AudioContext noch innerhalb des Tipps anlegen (iOS verlangt eine Nutzeraktion) */
+  try{ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume().catch(()=>{})}catch(e){throw err('unavailable',e&&e.message)}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){cleanup();throw err('not_granted',e&&e.message)}
+  try{if(ctx.state==='suspended')await ctx.resume();src=ctx.createMediaStreamSource(stream);
+   if(ctx.audioWorklet){const u=URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'}));await ctx.audioWorklet.addModule(u);node=new AudioWorkletNode(ctx,'atlas-pcm');node.port.onmessage=e=>{cb.level&&cb.level(e.data.lv);send(e.data.pcm)};src.connect(node)}
+   else{node=ctx.createScriptProcessor(4096,1,1);const r=ctx.sampleRate/16000;let acc=0,buf=[];node.onaudioprocess=e=>{const ch=e.inputBuffer.getChannelData(0);let s=0;for(let i=0;i<ch.length;i++){s+=ch[i]*ch[i];acc+=1;if(acc>=r){acc-=r;const v=Math.max(-1,Math.min(1,ch[i]));buf.push(v<0?v*32768:v*32767)}}cb.level&&cb.level(Math.sqrt(s/ch.length));if(buf.length>=1600){send(new Int16Array(buf).buffer);buf=[]}};src.connect(node);node.connect(ctx.destination)}
+  }catch(e){cleanup();throw err('unavailable',e&&e.message)}
+  const q='model=nova-3&language=de&encoding=linear16&sample_rate=16000&channels=1&interim_results=true&smart_format=true&punctuate=true&endpointing=400';
+  await new Promise((res,rej)=>{let ok=false;try{ws=new WebSocket('wss://api.deepgram.com/v1/listen?'+q,['token',key])}catch(e){cleanup();rej(err('upstream_error',e&&e.message));return}
+   const to=setTimeout(()=>{if(!ok){try{ws.close()}catch(e){}cleanup();rej(err('upstream_error','Zeitüberschreitung'))}},7000);
+   ws.onopen=()=>{ok=true;open=true;clearTimeout(to);queue.forEach(b=>ws.send(b));queue=[];cb.state&&cb.state('listening');res()};
+   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.type!=='Results')return;const t=((m.channel&&m.channel.alternatives&&m.channel.alternatives[0]&&m.channel.alternatives[0].transcript)||'').trim();if(m.is_final){if(t)finals.push(t);interim=''}else interim=t;cb.text&&cb.text(text())};
+   ws.onerror=()=>{};ws.onclose=ev=>{open=false;clearTimeout(to);if(!ok){cleanup();rej(err(ev.code===1008||ev.code===4001||ev.code===1006?'auth':'upstream_error','Verbindung abgelehnt ('+ev.code+')'));return}if(doneRes){doneRes(text());doneRes=null}else{closed=true;cleanup();cb.state&&cb.state('idle');cb.text&&cb.text(text())}}})},
+  stop(){return new Promise(res=>{closed=true;try{node&&(node.port?node.port.onmessage=null:node.onaudioprocess=null)}catch(e){}cleanup();if(!ws||ws.readyState!==1){res(text());return}doneRes=res;try{ws.send(JSON.stringify({type:'Finalize'}));ws.send(JSON.stringify({type:'CloseStream'}))}catch(e){}setTimeout(()=>{if(doneRes){doneRes(text());doneRes=null;try{ws.close()}catch(e){}}},1800)})},
+  cancel(){closed=true;cleanup();try{ws&&ws.close()}catch(e){}}}}
+window.ATLAS_LIVE=sttLive;
+
 /* Export: Teilen-Menü (iOS: in Dateien sichern) */
 const downloads={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/plain'});const file=new File([blob],filename,{type:blob.type});
 if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:filename});return{status:'saved'}}catch(e){throw err(e&&e.name==='AbortError'?'declined':'unavailable')}}
@@ -312,6 +339,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
 #send.vcount{animation:vcp .87s ease-out 3}
 @keyframes vcp{0%{box-shadow:0 0 0 0 rgba(10,132,255,.75)}100%{box-shadow:0 0 0 12px rgba(10,132,255,0)}}
 #mic.on{background:#0a84ff;color:#fff}
+#mic.live{background:#ff375f;color:#fff;box-shadow:0 0 0 calc(var(--lv,0)*12px + 2px) rgba(255,55,95,.32);transition:box-shadow .08s linear}
+#q[readonly]{caret-color:transparent}
 @media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 html.sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
 </style>
@@ -729,19 +758,39 @@ const TOOLS=[
 {name:'add_decision',description:'Legt eine Entscheidung ins Journal: t, exp (erwartetes Ergebnis), p (0–1), days (Prüfen in Tagen).',inputSchema:{type:'object',properties:{t:{type:'string'},exp:{type:'string'},p:{type:'number'},days:{type:'number'}},required:['t','exp','p']},execute(i){S.decs.push({id:uid(),t:String(i.t).slice(0,140),exp:String(i.exp).slice(0,160),p:Math.min(.99,Math.max(.01,+i.p||.5)),rev:addD(today(),Math.round(+i.days||90)),created:today(),out:null});save();return{ok:true}}}];
 function persistChat(){S.chat=hist.filter(h=>h.content||h.show).slice(-30).map(h=>({id:h.id,role:h.role,content:h.content,show:h.show,marks:(h.marks||[]).map(k=>({s:k.s,e:k.e,col:k.col,id:k.id})),learned:h.learned||[],an:(h.an==='run'||h.an==='retry'||h.an==='queued')?'off':h.an,err:h.err||'',local:!!h.local}));save()}
 
-/* ---- Sprachmodus: iPhone-Diktat über die Tastatur. Gesendet wird nur, wenn du auf Senden tippst; ATLAS antwortet dann mit Stimme ---- */
+/* ---- Sprache: Live-Erkennung (Deepgram) ohne Tastatur; sonst iPhone-Diktat über die Tastatur. Gesendet wird nur über Senden ---- */
 const VOICE={on:false,turn:false};
-function voiceHint(on){let h=$('vhint');if(!on){if(h){h.classList.add('out');setTimeout(()=>h.remove(),250)}return}
- if(!h){h=document.createElement('div');h.id='vhint';h.className='vhint';h.setAttribute('role','status');document.body.appendChild(h)}
- h.innerHTML='<i></i><div><b>Sprich mit ATLAS</b><span>Tippe auf das Mikrofon unten auf deiner Tastatur und sprich so lange du willst. Wenn du fertig bist, tippe auf Senden.</span></div>'}
-function voiceMic(){const m=$('mic');if(m)m.classList.toggle('on',VOICE.on)}
+const VLIVE={on:false,rec:null,base:'',stopping:null};
+function voiceHint(on,title,txt){let h=$('vhint');if(!on){if(h){h.classList.add('out');setTimeout(()=>h.remove(),250)}return}
+ if(!h){h=document.createElement('div');h.id='vhint';h.className='vhint';h.setAttribute('role','status');document.body.appendChild(h)}h.classList.remove('out');
+ h.innerHTML='<i></i><div><b></b><span></span></div>';h.querySelector('b').textContent=title||'Sprich mit ATLAS';h.querySelector('span').textContent=txt||'Tippe auf das Mikrofon unten auf deiner Tastatur und sprich so lange du willst. Wenn du fertig bist, tippe auf Senden.'}
+function voiceMic(){const m=$('mic');if(m){m.classList.toggle('on',VOICE.on||VLIVE.on);m.classList.toggle('live',VLIVE.on)}}
 function voiceOff(){VOICE.on=false;voiceHint(false);voiceMic()}
-function voiceStart(){acUnlock();try{if(tts)tts.stop()}catch(e){}const q=$('q');if(!q)return;if(VOICE.on){voiceOff();return}VOICE.on=true;voiceHint(true);voiceMic();try{q.focus({preventScroll:true})}catch(e){q.focus()}}
-/* Beim Senden: Antwort vorlesen, Sprachmodus beenden */
 function voiceTake(){if(VOICE.on){VOICE.turn=true;voiceOff()}}
-document.addEventListener('focusout',e=>{if(!VOICE.on||!e.target||e.target.id!=='q')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.id==='q')return;voiceHint(false);const q=$('q');if(!q||!q.value.trim())voiceOff()},350)},true);
-document.addEventListener('focusin',e=>{if(VOICE.on&&e.target&&e.target.id==='q')voiceHint(true)},true);
-async function ask(text){text=String(text||'').trim();if(!text||busy)return;acUnlock();if(curView()!=='start'&&curView()!=='gespraech'){location.hash='gespraech';await new Promise(r=>setTimeout(r,80))}
+/* Tastatur-Diktat (Rückfall) */
+function kbVoice(){acUnlock();try{if(tts)tts.stop()}catch(e){}const q=$('q');if(!q)return;VOICE.on=true;voiceHint(true);voiceMic();try{q.focus({preventScroll:true})}catch(e){q.focus()}}
+document.addEventListener('focusout',e=>{if(!VOICE.on||VLIVE.on||!e.target||e.target.id!=='q')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.id==='q')return;voiceHint(false);const q=$('q');if(!q||!q.value.trim())voiceOff()},350)},true);
+document.addEventListener('focusin',e=>{if(VOICE.on&&!VLIVE.on&&e.target&&e.target.id==='q')voiceHint(true)},true);
+/* Live-Erkennung */
+function liveSet(t){const q=$('q');if(!q)return;q.value=(VLIVE.base?VLIVE.base+' ':'')+t;q.style.height='auto';q.style.height=Math.min(140,q.scrollHeight)+'px';q.scrollTop=q.scrollHeight;try{liveScan()}catch(e){}}
+async function liveStart(){acUnlock();try{if(tts)tts.stop()}catch(e){}const q=$('q');if(!q)return;try{document.activeElement&&document.activeElement.blur()}catch(e){}
+ VLIVE.on=true;VOICE.on=true;VLIVE.base=q.value.trim();q.readOnly=true;q.placeholder='Ich höre zu …';voiceMic();voiceHint(true,'Ich höre zu','Sprich ganz normal. Dein Text erscheint unten. Tippe auf Senden, wenn du fertig bist – oder aufs Mikrofon für eine Pause.');
+ const rec=window.ATLAS_LIVE();VLIVE.rec=rec;
+ try{await rec.start({text:liveSet,level:v=>{const m=$('mic');if(m)m.style.setProperty('--lv',Math.min(1,v*9).toFixed(2))},state:s=>{if(s==='idle'&&VLIVE.rec===rec&&!VLIVE.stopping)liveEnd(false)}})}
+ catch(e){VLIVE.rec=null;liveReset();voiceOff();const c=e&&e.code;
+  if(c==='auth'){toast('Deepgram-Schlüssel wurde abgelehnt');sttSheet()}else if(c==='not_granted')toast('Mikrofon ist für ATLAS nicht erlaubt (Einstellungen → Safari bzw. ATLAS)');else{toast('Live-Sprache gerade nicht erreichbar – nutze das Tastatur-Diktat');kbVoice()}}}
+function liveReset(){const q=$('q');if(q){q.readOnly=false;q.placeholder='Erzähl ATLAS von dir …'}VLIVE.on=false;VLIVE.base='';const m=$('mic');if(m)m.style.removeProperty('--lv');voiceMic()}
+async function liveEnd(keepVoice){if(!VLIVE.rec){liveReset();return $('q')?$('q').value:''}const rec=VLIVE.rec;VLIVE.stopping=rec.stop();voiceHint(true,'Einen Moment','Ich schreibe noch die letzten Worte mit …');const t=await VLIVE.stopping;VLIVE.stopping=null;if(VLIVE.rec===rec){VLIVE.rec=null;if(t)liveSet(t)}liveReset();voiceHint(false);if(!keepVoice){VOICE.on=!!($('q')&&$('q').value.trim());voiceMic()}return $('q')?$('q').value:''}
+async function liveFinish(){if(VLIVE.on||VLIVE.stopping){await liveEnd(true)}}
+function voiceStart(){if(VLIVE.on){liveEnd(false);return}if(VOICE.on&&!VLIVE.on&&!window.ATLAS_STT.key()){voiceOff();return}if(window.ATLAS_STT&&ATLAS_STT.key())liveStart();else sttSheet(true)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&VLIVE.rec){try{VLIVE.rec.cancel()}catch(e){}VLIVE.rec=null;liveReset();voiceHint(false)}});
+addEventListener('hashchange',()=>{if(VLIVE.rec){try{VLIVE.rec.cancel()}catch(e){}VLIVE.rec=null;liveReset();voiceOff()}});
+function sttSheet(fromMic){sheet('Spracherkennung',`<p class="muted" style="margin-top:0">Für Live-Text beim Sprechen – ohne Tastatur, wie in der Claude-App – nutzt ATLAS Deepgram. Neue Konten bekommen 200 $ Startguthaben ohne Kreditkarte; bei normaler Nutzung reicht das viele Jahre.</p>
+<section class="card"><label class="lbl" style="margin-top:0" for="dgk">Deepgram-API-Schlüssel</label><input class="in" id="dgk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Schlüssel einfügen" value="${esc(ATLAS_STT.key())}">
+<p class="muted" style="font-size:13px">So geht's: <a href="https://console.deepgram.com/signup">console.deepgram.com</a> → kostenlos registrieren → API Keys → Create a New API Key → kopieren und hier einfügen. Der Schlüssel bleibt nur auf diesem iPhone.</p></section>
+${fromMic?'<button class="btn sec" type="button" id="kbv" style="margin-top:4px">Stattdessen mit Tastatur diktieren</button>':''}`,()=>{ATLAS_STT.save($('dgk').value);closeSheet();toast(ATLAS_STT.key()?'Live-Sprache aktiv – tippe aufs Mikrofon':'Live-Sprache aus')},'Sichern');
+ shClick=e=>{if(e.target.id==='kbv'){closeSheet();setTimeout(kbVoice,320)}}}
+async function ask(text){if(VLIVE.on||VLIVE.stopping){if(busy)return;await liveFinish();text=$('q')?$('q').value:text}text=String(text||'').trim();if(!text||busy)return;acUnlock();if(curView()!=='start'&&curView()!=='gespraech'){location.hash='gespraech';await new Promise(r=>setTimeout(r,80))}
 const q=$('q');if(q){q.value='';q.style.height='auto';liveKeys=new Set();$('live').hidden=true}
 if(!sample&&window.ATLAS_PWA){aiSheet();return}
 if(!sample){hist.push({id:uid(),role:'user',content:text,show:text,an:'off'},{id:uid(),role:'assistant',content:'Die KI-Verbindung ist in dieser Ansicht nicht verfügbar. Öffne ATLAS in der Claude-App oder auf claude.ai.'});if(curView()==='start')showHchat();else renderChat();return}
@@ -1062,19 +1111,21 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <div class="row"><div class="ic" style="background:var(--indigo)">${IC.ring}</div><div class="tx">Töne beim Lernen<small>Kurzer Klang, wenn ATLAS etwas Neues weiß</small></div><button class="sw" role="switch" aria-checked="${S.set.sound}" data-act="sound" aria-label="Töne"></button></div>
 <div class="row"><div class="ic" style="background:var(--teal)">${IC.pause}</div><div class="tx">Pausenmodus<small>Urlaub, Krankheit – Konstanz pausiert</small></div><button class="sw" role="switch" aria-checked="${S.pause.on}" data-act="pause" aria-label="Pausenmodus"></button></div></div>
 <div class="rows"><button class="row" data-act="ai"><div class="ic" style="background:#5e5ce6">${IC.bolt}</div><div class="tx">KI-Verbindung<small>${window.ATLAS_AI&&ATLAS_AI.key()?'Verbunden · '+esc(ATLAS_AI.models().default):'Noch nicht eingerichtet'}</small></div>${CHEV}</button>
+<button class="row" data-act="stt"><div class="ic" style="background:#ff375f">${IC.bolt}</div><div class="tx">Spracherkennung<small>${window.ATLAS_STT&&ATLAS_STT.key()?'Live-Sprache aktiv (Deepgram)':'Tastatur-Diktat · Live-Sprache einrichten'}</small></div>${CHEV}</button>
 <button class="row" data-act="imp"><div class="ic" style="background:#30b0c7">${IC.down.replace('M10 3v10M6 9.5l4 4 4-4','M10 13V3M6 6.5l4-4 4 4')}</div><div class="tx">Daten importieren<small>Sicherung oder Export aus der Claude-Version</small></div>${CHEV}</button>
 <button class="row" data-act="exp"><div class="ic" style="background:var(--blue)">${IC.down}</div><div class="tx">Sicherung exportieren<small>${S.set.lastExport?'Letzte Sicherung: '+esc(new Date(S.set.lastExport+'T12:00').toLocaleDateString('de-DE')):'Noch keine Sicherung – empfohlen'}</small></div>${CHEV}</button>
 <button class="row" data-act="wipe"><div class="ic" style="background:var(--red)">${IC.trash}</div><div class="tx" style="color:var(--red)">Alle Daten löschen</div></button></div>
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
 <button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">3.0</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 4.2 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 4.3 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
 else if(a==='decs')decSheet();else if(a==='fin')finSheet();else if(a==='rit')ritSheet();
 else if(a==='exp'){const dl=await cuse('downloads');if(!dl){toast('Export ist hier nicht verfügbar');return}try{await dl.save({filename:'ATLAS-Daten-'+today()+'.json',data:JSON.stringify(S,null,2)});S.set.lastExport=today();save();vMehr();toast('Sicherung erstellt')}catch(x){if(x&&x.code!=='declined')toast('Export nicht möglich')}}
 else if(a==='ai')aiSheet();
+else if(a==='stt')sttSheet();
 else if(a==='imp')impStart();
 else if(a==='wipe')sheet('Alle Daten löschen?',`<p>Check-ins, Ziele, Experimente, Entscheidungen und das Gedächtnis werden endgültig gelöscht. Exportiere vorher, wenn du sie behalten willst.</p><button class="btn red" id="wipeok" type="button">Endgültig löschen</button>`,null);
 else if(a==='help')sheet('Hilfe in Krisen',`<section class="card"><p style="margin-top:0">Wenn es dir schlecht geht, musst du das nicht allein schaffen. Diese Angebote sind kostenfrei, anonym und rund um die Uhr erreichbar:</p><table><tr><td>TelefonSeelsorge</td><td class="r num">0800 111 0 111</td></tr><tr><td>TelefonSeelsorge</td><td class="r num">0800 111 0 222</td></tr><tr><td>TelefonSeelsorge</td><td class="r num">116 123</td></tr><tr><td>Notruf</td><td class="r num">112</td></tr></table><p class="muted" style="font-size:15px">Online: <a href="https://www.telefonseelsorge.de">telefonseelsorge.de</a></p></section>`,null);
