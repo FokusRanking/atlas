@@ -912,7 +912,7 @@ function mapFit(ids,instant,withC){const P=MAP.pos;let pts;
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const vw=MAP.W-36,vh=MAP.H-MAP.top-MAP.bot-26;
  const s=Math.max(.22,Math.min(2.6,Math.min(vw/(x1-x0+90),vh/((y1-y0+90)*PJ.cp))));const t={x:(x0+x1)/2,y:(y0+y1)/2,s:ids&&ids.length===1&&!withC?Math.max(1.7,MAP.cam.s):s};
  if(instant){MAP.cam=Object.assign({},t);MAP.tgt=null}else MAP.tgt=t;mapRun()}
-function focusArea(a){MAP.focus=a;MAP.sel=null;const[p0,p1]=sysPts(a);const R=MAP.sys[a]?MAP.sys[a].R:70;const vw=MAP.W-40,vh=MAP.H-MAP.top-MAP.bot-40;
+function focusArea(a){MAP.focus=a;const[p0,p1]=sysPts(a);const R=MAP.sys[a]?MAP.sys[a].R:70;const vw=MAP.W-40,vh=MAP.H-MAP.top-MAP.bot-40;
  const s=Math.max(.8,Math.min(2.4,Math.min(vw/(2*R+150),vh/((2*R+110)*PJ.cp))));const[hx,hy]=hubPos(aIdx(a));MAP.tgt={x:hx,y:hy-6,s};mapRun()}
 /* ---------- Bewegungssensor: Galaxie neigt sich mit dem iPhone ---------- */
 function tiltAsk(){const T=MAP.tilt;if(T.asked)return;T.asked=true;const on=()=>{addEventListener('deviceorientation',e=>{if(e.beta==null)return;const b=e.beta,g=e.gamma;if(T.bb==null){T.bb=b;T.gb=g}T.bb+=(b-T.bb)*.02;T.gb+=(g-T.gb)*.02;T.b+=(((b-T.bb)*.008)-T.b)*.25;T.g+=(((g-T.gb)*.009)-T.g)*.25;T.on=true;mapRun()})};
@@ -1036,15 +1036,15 @@ function mapLabels(N,HB,cs,R0,sel,nb,dimOf){const x=MAP.x,c=MAP.cam,W=MAP.W,H=MA
  if(sel){x.font='500 11px -apple-system,Inter,sans-serif';x.textAlign='center';S.kg.links.forEach(l=>{if(!(l.a===sel||l.b===sel)||!l.rel)return;const A=MAP.SP[l.a],B=MAP.SP[l.b];if(!A||!B)return;const m=ctrl([A.x,A.y],[B.x,B.y],[MAP.core.x,MAP.core.y],.28);const p=qpt([A.x,A.y],m,[B.x,B.y],.5);const w=x.measureText(l.rel).width+12;const b=clampB([p[0]-w/2,p[1]-9,w,18]);if(hit(b))return;boxes.push(b);x.globalAlpha=.95;x.fillStyle='rgba(255,255,255,.14)';rr(x,b[0],b[1],w,18,9);x.fill();x.fillStyle='rgba(255,255,255,.92)';x.fillText(l.rel,b[0]+w/2,b[1]+12.5)});x.textAlign='left'}
  x.globalAlpha=1}
 /* ---------- Berührung ---------- */
-function mapHit(px,py){let best=null,bd=1e9;for(const id in MAP.SP){const s=MAP.SP[id];if(!s)continue;const d=Math.hypot(s.x-px,s.y-py);if(d<s.r+14&&d<bd){bd=d;best={k:'n',id}}}if(best)return best;
- for(const h of MAP.SH){if(Math.hypot(h.x-px,h.y-py)<h.r+26)return{k:'a',a:h.a}}if(MAP.core&&Math.hypot(MAP.core.x-px,MAP.core.y-py)<MAP.core.r+10)return{k:'c'};return null}
+function mapHit(px,py){let best=null,bd=1e9;for(const id in MAP.SP){const s=MAP.SP[id];if(!s)continue;const d=Math.hypot(s.x-px,s.y-py);const q=d/(s.r+14);if(q<1&&q<bd){bd=q;best={k:'n',id}}}
+ for(const h of MAP.SH){const d=Math.hypot(h.x-px,h.y-py);const q=d/(h.r+26)*.8;if(d<h.r+26&&q<bd){bd=q;best={k:'a',a:h.a}}}if(best)return best;if(MAP.core&&Math.hypot(MAP.core.x-px,MAP.core.y-py)<MAP.core.r+10)return{k:'c'};return null}
 function mapGestures(){const cv=MAP.cv;if(cv._g)return;cv._g=true;
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);MAP.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);MAP.tgt=null;MAP.vx=MAP.vy=0;if(MAP.ptr.size===1)MAP.drag={x:e.offsetX,y:e.offsetY,t:performance.now(),moved:0};else MAP.drag=Object.assign(MAP.drag||{},{moved:99});mapRun()});
  cv.addEventListener('pointermove',e=>{if(!MAP.ptr.has(e.pointerId))return;const prev=MAP.ptr.get(e.pointerId);const cur=[e.offsetX,e.offsetY];
   if(MAP.ptr.size===1){const dx=cur[0]-prev[0],dy=cur[1]-prev[1];MAP.cam.x-=dx/MAP.cam.s/PJ.ct;MAP.cam.y-=dy/MAP.cam.s/PJ.cp;MAP.vx=dx;MAP.vy=dy;if(MAP.drag)MAP.drag.moved+=Math.abs(dx)+Math.abs(dy)}
   else if(MAP.ptr.size===2){const ids=[...MAP.ptr.keys()];const o=ids.find(i=>i!==e.pointerId);const op=MAP.ptr.get(o);const d0=Math.hypot(prev[0]-op[0],prev[1]-op[1]),d1=Math.hypot(cur[0]-op[0],cur[1]-op[1]);if(d0>0){const mx=(cur[0]+op[0])/2,my=(cur[1]+op[1])/2;const[wx,wy]=s2w(mx,my);MAP.cam.s=Math.max(.2,Math.min(4,MAP.cam.s*d1/d0));const[wx2,wy2]=s2w(mx,my);MAP.cam.x+=wx-wx2;MAP.cam.y+=wy-wy2}}
   MAP.ptr.set(e.pointerId,cur);mapRun()});
- const up=e=>{MAP.ptr.delete(e.pointerId);if(MAP.ptr.size)return;const dr=MAP.drag;MAP.drag=null;tiltAsk();if(dr&&dr.moved<8&&performance.now()-dr.t<400){MAP.vx=MAP.vy=0;const now=performance.now();if(now-MAP.lastTap<300){MAP.lastTap=0;const[wx,wy]=s2w(e.offsetX,e.offsetY);MAP.tgt={x:wx,y:wy,s:Math.min(4,MAP.cam.s*1.8)};mapRun();return}MAP.lastTap=now;mapTap(e.offsetX,e.offsetY)}};
+ const up=e=>{MAP.ptr.delete(e.pointerId);MAP.tapT=performance.now();if(MAP.ptr.size)return;const dr=MAP.drag;MAP.drag=null;tiltAsk();if(dr&&dr.moved<8&&performance.now()-dr.t<400){MAP.vx=MAP.vy=0;const now=performance.now();if(now-MAP.lastTap<300){MAP.lastTap=0;const[wx,wy]=s2w(e.offsetX,e.offsetY);MAP.tgt={x:wx,y:wy,s:Math.min(4,MAP.cam.s*1.8)};mapRun();return}MAP.lastTap=now;mapTap(e.offsetX,e.offsetY)}};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('wheel',e=>{e.preventDefault();const[wx,wy]=s2w(e.offsetX,e.offsetY);MAP.cam.s=Math.max(.2,Math.min(4,MAP.cam.s*Math.exp(-e.deltaY*.0015)));const[wx2,wy2]=s2w(e.offsetX,e.offsetY);MAP.cam.x+=wx-wx2;MAP.cam.y+=wy-wy2;MAP.tgt=null;mapRun()},{passive:false})}
 function mapTap(px,py){const h=mapHit(px,py);
@@ -1062,7 +1062,7 @@ function mapArea(a){const L=S.kg.nodes.filter(n=>n.area===a).sort((p,q)=>(q.imp-
  setTimeout(mapSize,0)}
 function mapCard(){const el=$('mcard');if(!el)return;const n=MAP.sel&&S.kg.nodes.find(x=>x.id===MAP.sel);if(!n){if(MAP.focus){mapArea(MAP.focus);return}el.hidden=true;mapSize();return}el.hidden=false;el.style.setProperty('--c',tCol(n.type));
  const ln=S.kg.links.filter(l=>l.a===n.id||l.b===n.id).map(l=>({rel:l.rel,o:S.kg.nodes.find(x=>x.id===(l.a===n.id?l.b:l.a))})).filter(x=>x.o);
- el.innerHTML=`<div class="mch"><span class="mdot"></span><small></small><button class="mx" type="button" data-mx="1" aria-label="Schließen">×</button></div><b class="mlab"></b><p class="mfact"></p>${n.quote?'<p class="mquote"></p>':''}<div class="mmeta"></div>${ln.length?'<div class="mlinks"></div>':''}<div class="mrow2"><button class="btn sec" type="button" data-medit="1" style="min-height:40px;font-size:15px">Bearbeiten</button><button class="btn" type="button" data-mdeep="1" style="min-height:40px;font-size:15px">Vertiefen</button></div>`;
+ el.innerHTML=`<div class="mch"><span class="mdot"></span><small></small><button class="mx" type="button" data-mx="1" aria-label="Schließen">×</button></div><b class="mlab"></b><p class="mfact"></p>${n.quote?'<p class="mquote"></p>':''}<div class="mmeta"></div>${ln.length?'<div class="mlinks"></div>':''}<div class="mrow2"><button class="btn sec" type="button" data-medit="${esc(n.id)}" style="min-height:40px;font-size:15px">Bearbeiten</button><button class="btn" type="button" data-mdeep="${esc(n.id)}" style="min-height:40px;font-size:15px">Vertiefen</button></div>`;
  const q=s=>el.querySelector(s);q('small').textContent=tName(n.type)+' · '+n.area;q('.mlab').textContent=n.label;q('.mfact').textContent=n.fact;if(n.quote)q('.mquote').textContent='Deine Worte: „'+n.quote+'“';
  const ms=memStrength(n,today());q('.mmeta').textContent='Gelernt '+new Date(n.created+'T12:00').toLocaleDateString('de-DE')+' · '+(n.seen||1)+'× bestätigt · Erinnerung '+Math.round(ms*100)+' % · Sicherheit '+Math.round((n.conf||.7)*100)+' %'+(n.due?' · Zeitpunkt '+new Date(n.due+'T12:00').toLocaleDateString('de-DE'):'')+(n.raw?' · Rohnotiz':'');
  mapSize();if(ln.length){const L=q('.mlinks');ln.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='lc';b.dataset.mgo=x.o.id;b.style.setProperty('--c',tCol(x.o.type));const i=document.createElement('i');b.append(i,document.createTextNode((x.rel?x.rel+': ':'')+x.o.label));L.appendChild(b)})}}
@@ -1085,12 +1085,12 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.prevent
 $('mq').addEventListener('input',e=>{MAP.q=e.target.value;const ids=visNodes().map(n=>n.id);if(MAP.q&&ids.length)mapFit(ids);mapRun()});
 requestAnimationFrame(()=>{mapInit();mapCard()})}
 function showHchat(){const h=$('hchat');if(!h)return;h.hidden=false;h.innerHTML='<div class="hhead"><span>Gespräch</span><span><a href="#gespraech">Alles anzeigen</a><button type="button" class="mx" data-hx="1" aria-label="Ausblenden">×</button></span></div>';const pair=hist.slice(-2);pair.forEach(m=>appendMsg(m));mapSize()}
-$('v-start').addEventListener('click',e=>{const b=e.target.closest('[data-mf],[data-mx],[data-medit],[data-mdeep],[data-mgo],[data-mask],[data-mstart],[data-hx],[data-reana],[data-node],#msearch,#mtime,#mlist,#send,#mic');if(!b)return;
+$('v-start').addEventListener('click',e=>{if(MAP.cv&&e.target!==MAP.cv&&performance.now()-(MAP.tapT||0)<450&&!e.target.closest('.crow,.mtop')){e.preventDefault();return}const b=e.target.closest('[data-mf],[data-mx],[data-medit],[data-mdeep],[data-mgo],[data-mask],[data-mstart],[data-hx],[data-reana],[data-node],#msearch,#mtime,#mlist,#send,#mic');if(!b)return;
 if(b.dataset.mf){MAP.filter=b.dataset.mf;mapChips();MAP.sel=null;mapCard();mapFit(visNodes().map(n=>n.id));return}
 if(b.dataset.mx){const hadSel=MAP.sel;MAP.sel=null;if(hadSel&&MAP.focus){mapArea(MAP.focus);mapRun();return}MAP.focus=null;$('mcard').hidden=true;mapSize();mapFit(null);mapRun();return}
 if(b.dataset.hx){$('hchat').hidden=true;mapSize();return}
-if(b.dataset.medit){nodeSheet(MAP.sel);return}
-if(b.dataset.mdeep){const n=S.kg.nodes.find(x=>x.id===MAP.sel);if(n)ask('Lass uns das vertiefen: '+n.fact+' Stell mir eine gezielte Frage dazu, die für meine Zukunft wichtig ist.');return}
+if(b.dataset.medit){nodeSheet(b.dataset.medit.length>1?b.dataset.medit:MAP.sel);return}
+if(b.dataset.mdeep){const id=b.dataset.mdeep.length>1?b.dataset.mdeep:MAP.sel;const n=S.kg.nodes.find(x=>x.id===id);if(n)ask('Lass uns das vertiefen: '+n.fact+' Stell mir eine gezielte Frage dazu, die für meine Zukunft wichtig ist.');return}
 if(b.dataset.mgo){MAP.sel=b.dataset.mgo;const p=MAP.pos[MAP.sel];if(p)MAP.tgt={x:p.x,y:p.y,s:Math.max(1.3,MAP.cam.s)};mapCard();mapRun();return}
 if(b.dataset.mask){$('mcard').hidden=true;ask('Lern mich kennen – Lebensbereich '+b.dataset.mask+': Stell mir genau eine kurze, persönliche Frage dazu.');return}
 if(b.dataset.mstart){ask(CMDS[0][1]);return}
@@ -1118,7 +1118,7 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
 <button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">3.0</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 4.3 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 4.4 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
