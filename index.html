@@ -319,6 +319,36 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border-bottom:.5px solid var(--sep)}td.r{text-align:right}tr:last-child td{border:0}
 .lc{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.orb,.orb.think,.orb.speak,.aura i,.rv,.msg,.lc,.lv.pop,.kq.fresh,.bub.scan::after,.cico,.shim{animation:none}.stage,.stage canvas,.cap{transition:none}.sheet,.toast,.sw::after{transition:none}}
+.kgsearch{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;background:var(--fill);color:var(--sec);margin-bottom:12px}
+.kgsearch svg{width:18px;height:18px;flex:none}.kgsearch input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--label);outline:none;min-width:0}
+.kgstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kgstats>div{background:var(--card);border-radius:16px;padding:12px 10px;text-align:center;box-shadow:var(--shadow)}
+.kgstats b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kgstats b small{font-size:15px;color:var(--sec);font-weight:600}
+.kgstats span{font-size:12.5px;color:var(--sec)}
+.kgid{padding:14px 16px}.kgh{font-size:13px;font-weight:600;color:var(--sec);text-transform:uppercase;letter-spacing:.04em}
+.kgid .steck button{background:var(--fill)}
+.kgseg{margin:4px 0 14px}
+.kgsec{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.kgsh{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
+.kgdot{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);flex:none}
+.kgst{flex:1;min-width:0}.kgst b{display:block;font-size:17px}.kgst small{display:block;font-size:13px;color:var(--sec);margin-top:1px}
+.kgbar{display:block;height:4px;border-radius:2px;background:var(--fill);margin-top:7px;overflow:hidden;max-width:220px}.kgbar span{display:block;height:100%;border-radius:2px;background:var(--c)}
+.kggal{height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:600;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);flex:none}.kggal svg{width:20px;height:20px}
+.kgrows{border-top:.5px solid var(--sep)}
+.kgrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 16px;position:relative;color:var(--label)}
+.kgrow+.kgrow::before{content:"";position:absolute;top:0;left:38px;right:0;border-top:.5px solid var(--sep)}
+.kgrow:active{background:var(--fill)}
+.kgrow>i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;align-self:flex-start;margin-top:6px}
+.kgt{flex:1;min-width:0}.kgt b{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600}
+.kgt em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:1px 6px}
+.kgt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;color:var(--sec);line-height:1.35;margin-top:2px}
+.kglk{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:600;color:var(--sec);flex:none}.kglk svg{width:16px;height:16px}
+.kgmore{display:block;width:100%;padding:12px 16px;text-align:left;color:var(--blue);font-size:15px;border-top:.5px solid var(--sep)}
+.kgempty{box-shadow:none;background:transparent;border:1px dashed var(--sep)}
+.kgchips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
+.kgchips button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);font-size:15px;color:var(--label)}
+.kgchips i{width:8px;height:8px;border-radius:50%;background:var(--c)}.kgchips span{color:var(--blue);font-size:13px;font-weight:600}
+.kgtech{margin:8px 0 4px}.kgtech summary{color:var(--sec);font-size:14px;padding:10px 0;cursor:pointer}
 .gsub{font-size:13.5px!important;color:rgba(235,235,245,.66)!important}
 .gstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -16px 0;padding:2px 16px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .gstrip::-webkit-scrollbar{display:none}
@@ -833,26 +863,43 @@ else if(b.id==='vtg'){S.set.voice=!S.set.voice;b.setAttribute('aria-pressed',S.s
 else if(b.id==='mic'){acUnlock();if(!dict){voiceStart();return}if(b.classList.contains('on')){dict.stop().catch(()=>{});return}base=$('q').value?$('q').value+' ':'';dict.start().catch(()=>{dict=null;voiceStart()})}});
 
 /* ---- Wissensnetz ---- */
-let kgFilter='alle';
-function kgSheet(){sheet('Wissensnetz',kgBody(),null);shClick=e=>{const b=e.target.closest('[data-f],[data-node],[data-diag]');if(!b)return;if(b.dataset.diag){runDiag(b);return}if(b.dataset.f){kgFilter=b.dataset.f;$('shB').innerHTML=kgBody();drawKg()}else nodeSheet(b.dataset.node)};setTimeout(drawKg,60)}
-function kgBody(){const N=S.kg.nodes;const types=[...new Set(N.map(n=>n.type))];const L=N.filter(n=>kgFilter==='alle'||n.type===kgFilter).sort((a,b)=>b.updated<a.updated?-1:1);
-const ID=N.filter(n=>['identitaet','arbeit','ort'].includes(n.type)).sort((a,b)=>b.imp-a.imp).slice(0,10);
-return `${ID.length?`<section class="card"><div class="kick" style="color:#64d2ff">Steckbrief</div><div class="steck">${ID.map(n=>`<button type="button" data-node="${n.id}" style="--c:${tCol(n.type)}"><i></i>${esc(n.label)}</button>`).join('')}</div></section>`:''}<p class="muted" style="margin-top:0">${N.length} Erkenntnisse in ${new Set(N.map(n=>n.area)).size} Lebensbereichen, ${S.kg.links.length} Verknüpfungen. Alles stammt aus deinen eigenen Worten und liegt nur auf diesem iPhone.</p>
-<div class="chips" style="padding-top:0"><button type="button" data-f="alle" class="${kgFilter==='alle'?'on':''}">Alle</button>${types.map(t=>`<button type="button" data-f="${t}" class="${kgFilter===t?'on':''}"><i class="dot" style="background:${tCol(t)}"></i>${tName(t)}</button>`).join('')}</div>
-<div class="kgw"><svg id="kgsvg" role="img" aria-label="Wissensnetz"></svg></div>
-<div class="rows flat">${L.map(n=>`<button class="row" data-node="${n.id}"><span class="dot" style="background:${tCol(n.type)};width:12px;height:12px;border-radius:50%;flex:none"></span><div class="tx">${esc(n.label)}<small>${esc(tName(n.type))} · ${esc(n.area)} · ${esc(n.fact)}</small></div>${CHEV}</button>`).join('')||'<div class="row"><div class="tx muted">Noch leer. Erzähl ATLAS etwas über dich – es landet automatisch hier.</div></div>'}</div><h2>Analyse-Protokoll</h2><div class="rows flat">${(S.alog||[]).slice().reverse().slice(0,10).map(a=>`<div class="row"><div class="tx">${esc(a.st)}${a.n?' · '+a.n+' Einträge':''}<small>${esc(a.t)}${a.code?' · Code: '+esc(a.code):''}</small></div></div>`).join('')||'<div class="row"><div class="tx muted">Noch keine Analysen.</div></div>'}</div><div style="margin:6px 0 10px"><button class="btn sec" type="button" data-diag="1">Analyse testen</button></div><div id="diagout" class="muted" style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere"></div><p class="foot">ATLAS 2.4 · drei Analysewege, lokale Sicherung, Rohspeicher</p>`}
-function drawKg(){const s=$('kgsvg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const cx=W/2,cy=H/2,R1=Math.min(W,H)*.3;const pos={};
-const N=S.kg.nodes.filter(n=>kgFilter==='alle'||n.type===kgFilter);let h='';
-AREAS.forEach((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/AREAS.length;const hx=cx+Math.cos(ang)*R1,hy=cy+Math.sin(ang)*R1;pos['A'+a]=[hx,hy,ang];
-const ns=N.filter(n=>n.area===a).sort((p,q)=>q.imp-p.imp).slice(0,12);const spread=Math.min(.34,1.5/Math.max(1,ns.length));
-ns.forEach((n,j)=>{const ra=R1+Math.min(W,H)*.1+(j%2)*Math.min(W,H)*.06;const aa=ang+(j-(ns.length-1)/2)*spread;pos[n.id]=[cx+Math.cos(aa)*ra,cy+Math.sin(aa)*ra]})});
-AREAS.forEach(a=>{const[hx,hy]=pos['A'+a];h+=`<line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="rgba(255,255,255,.14)"/>`});
-N.forEach(n=>{const p=pos[n.id],hb=pos['A'+n.area];if(p&&hb)h+=`<line x1="${hb[0]}" y1="${hb[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${tCol(n.type)}" stroke-opacity=".35"/>`});
-S.kg.links.forEach(l=>{const p=pos[l.a],q=pos[l.b];if(p&&q)h+=`<path d="M${p[0]},${p[1]} Q${cx},${cy} ${q[0]},${q[1]}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 4"/>`});
-AREAS.forEach(a=>{const[hx,hy,ang]=pos['A'+a];const c=N.filter(n=>n.area===a).length;h+=`<circle cx="${hx}" cy="${hy}" r="${7+Math.min(8,c)}" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.4)"/><text x="${cx+Math.cos(ang)*(R1-30)}" y="${cy+Math.sin(ang)*(R1-30)+4}" fill="rgba(235,235,245,.7)" font-size="11" text-anchor="middle">${a}</text>`});
-const fresh=today();N.forEach(n=>{const p=pos[n.id];if(!p)return;const r=4+n.imp*2;h+=`<g class="kn${n.created===fresh?' new':''}" data-node="${n.id}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="${r+8}" fill="${tCol(n.type)}" opacity=".18"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${tCol(n.type)}"/>${n.imp>=3?`<text x="${Math.max(6,Math.min(W-6,p[0]))}" y="${p[1]+r+13}" fill="#fff" font-size="11" text-anchor="${p[0]<W*.22?'start':p[0]>W*.78?'end':'middle'}">${esc(n.label.length>16?n.label.slice(0,15)+'…':n.label)}</text>`:''}</g>`});
-h+=`<circle cx="${cx}" cy="${cy}" r="22" fill="url(#kgg)"/><text x="${cx}" y="${cy+4}" fill="#fff" font-size="12" font-weight="600" text-anchor="middle">${esc(S.name||'Du')}</text>`;
-s.innerHTML=`<defs><radialGradient id="kgg"><stop offset="0" stop-color="#5e5ce6"/><stop offset="1" stop-color="#0a84ff"/></radialGradient></defs>`+h}
+let kgFilter='alle',kgGroup='bereich',kgQ='',kgOpen={};
+function kgSheet(){kgQ='';sheet('Wissensnetz',kgBody(),null);kgWire();shClick=e=>{const b=e.target.closest('[data-g],[data-node],[data-diag],[data-kgal],[data-kask],[data-ktog]');if(!b)return;
+ if(b.dataset.diag){runDiag(b);return}
+ if(b.dataset.g){kgGroup=b.dataset.g;$('shB').querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===kgGroup));kgList();return}
+ if(b.dataset.ktog){kgOpen[b.dataset.ktog]=!kgOpen[b.dataset.ktog];kgList();return}
+ if(b.dataset.kgal){const a=b.dataset.kgal;closeSheet();location.hash='start';setTimeout(()=>{if(!MAP.cv)return;MAP.sel=null;MAP.focus=a;mapArea(a);setTimeout(()=>{mapSize();focusArea(a)},60)},380);return}
+ if(b.dataset.kask){const a=b.dataset.kask;closeSheet();setTimeout(()=>ask('Lern mich kennen – Lebensbereich '+a+': Stell mir genau eine kurze, persönliche Frage dazu.'),300);return}
+ if(b.dataset.node)nodeSheet(b.dataset.node)}}
+function kgWire(){const q=$('kgq');if(q)q.addEventListener('input',()=>{kgQ=q.value.trim().toLowerCase();kgList()})}
+function kgBody(){const N=S.kg.nodes,cnt={};N.forEach(n=>cnt[n.area]=(cnt[n.area]||0)+1);const areas=AREAS.filter(a=>cnt[a]).length;
+ const ID=N.filter(n=>['identitaet','arbeit','ort'].includes(n.type)).sort((a,b)=>b.imp-a.imp).slice(0,8);
+ return `<div class="kgsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="kgq" type="search" placeholder="In deinem Wissen suchen" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+ <div class="kgstats"><div><b>${N.length}</b><span>Details</span></div><div><b>${areas}<small>/7</small></b><span>Bereiche</span></div><div><b>${S.kg.links.length}</b><span>Verknüpfungen</span></div></div>
+ ${ID.length?`<section class="card kgid"><div class="kgh">Steckbrief</div><div class="steck">${ID.map(n=>`<button type="button" data-node="${n.id}" style="--c:${tCol(n.type)}"><i></i>${esc(n.label)}</button>`).join('')}</div></section>`:''}
+ <div class="seg kgseg" role="group" aria-label="Gruppieren nach"><button type="button" data-g="bereich" aria-pressed="${kgGroup==='bereich'}">Bereiche</button><button type="button" data-g="typ" aria-pressed="${kgGroup==='typ'}">Arten</button><button type="button" data-g="neu" aria-pressed="${kgGroup==='neu'}">Neueste</button></div>
+ <div id="kglist">${kgListHtml()}</div>
+ <details class="kgtech"><summary>Technik · Analyse-Protokoll</summary><div class="rows flat">${(S.alog||[]).slice().reverse().slice(0,10).map(a=>`<div class="row"><div class="tx">${esc(a.st)}${a.n?' · '+a.n+' Einträge':''}<small>${esc(a.t)}${a.code?' · Code: '+esc(a.code):''}</small></div></div>`).join('')||'<div class="row"><div class="tx muted">Noch keine Analysen.</div></div>'}</div><div style="margin:8px 0"><button class="btn sec" type="button" data-diag="1">Analyse testen</button></div><div id="diagout" class="muted" style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere"></div></details>
+ <p class="foot">Alles stammt aus deinen eigenen Worten und liegt nur auf diesem iPhone.</p>`}
+function kgList(){const el=$('kglist');if(el)el.innerHTML=kgListHtml()}
+function kgRow(n){const lk=S.kg.links.filter(l=>l.a===n.id||l.b===n.id).length;const nw=n.created===today();
+ return `<button type="button" class="kgrow" data-node="${n.id}" style="--c:${tCol(n.type)}"><i></i><div class="kgt"><b>${esc(n.label)}${nw?'<em>neu</em>':''}</b><span>${esc(n.fact)}</span></div>${lk?`<span class="kglk" aria-label="${lk} Verknüpfungen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="10" r="2.6"/><circle cx="15" cy="5" r="2.6"/><circle cx="15" cy="15" r="2.6"/><path d="M7.3 9l5.4-2.8M7.3 11l5.4 2.8"/></svg>${lk}</span>`:''}${CHEV}</button>`}
+function kgListHtml(){const q=kgQ;let N=S.kg.nodes.filter(n=>!q||(n.label+' '+n.fact+' '+n.area+' '+tName(n.type)).toLowerCase().includes(q));
+ const sortI=(a,b)=>(b.imp-a.imp)||String(b.updated||b.created).localeCompare(String(a.updated||a.created));
+ if(!S.kg.nodes.length)return '<section class="card"><p class="muted" style="margin:0">Noch leer. Erzähl ATLAS etwas über dich – es landet automatisch hier.</p></section>';
+ if(q&&!N.length)return '<p class="muted" style="text-align:center;margin:24px 0">Nichts gefunden.</p>';
+ const sec=(key,title,col,sub,items,extra)=>{const lim=q?99:5;const open=kgOpen[key]||items.length<=lim+1;const shown=open?items:items.slice(0,lim);
+  return `<section class="kgsec" style="--c:${col}"><div class="kgsh"><span class="kgdot"></span><div class="kgst"><b>${esc(title)}</b><small>${sub}</small></div>${extra||''}</div><div class="kgrows">${shown.map(kgRow).join('')}${items.length>shown.length?`<button type="button" class="kgmore" data-ktog="${esc(key)}">Alle ${items.length} anzeigen</button>`:(kgOpen[key]&&items.length>lim+1?`<button type="button" class="kgmore" data-ktog="${esc(key)}">Weniger anzeigen</button>`:'')}</div></section>`};
+ if(kgGroup==='neu'){const L=N.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))||sortI(a,b));const by={};L.forEach(n=>{(by[n.created]=by[n.created]||[]).push(n)});
+  return Object.keys(by).sort().reverse().map(d=>{const dd=diffD(today(),d);const t=dd===0?'Heute':dd===1?'Gestern':new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});return sec('d'+d,t,'#8e8e93',by[d].length+(by[d].length===1?' Detail':' Details'),by[d])}).join('')}
+ if(kgGroup==='typ'){const ts=[...new Set(N.map(n=>n.type))].sort((a,b)=>N.filter(n=>n.type===b).length-N.filter(n=>n.type===a).length);
+  return ts.map(t=>{const L=N.filter(n=>n.type===t).sort(sortI);return sec('t'+t,tName(t),tCol(t),L.length+(L.length===1?' Detail':' Details'),L)}).join('')}
+ const cnt={};S.kg.nodes.forEach(n=>cnt[n.area]=(cnt[n.area]||0)+1);
+ const full=AREAS.filter(a=>N.some(n=>n.area===a)).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0));const empty=q?[]:AREAS.filter(a=>!cnt[a]);
+ return full.map(a=>{const L=N.filter(n=>n.area===a).sort(sortI);const cov=Math.round(Math.min(1,(cnt[a]||0)/8)*100);const sc=+(S.scores&&S.scores[a])||0;
+  return sec('a'+a,a,ACOL[a],`${cnt[a]} ${cnt[a]===1?'Detail':'Details'} · Abdeckung ${cov} %${sc?' · Lebensrad '+sc+'/10':''}<span class="kgbar"><span style="width:${Math.max(4,cov)}%"></span></span>`,L,`<button type="button" class="kggal" data-kgal="${esc(a)}" aria-label="${esc(a)} in der Galaxie zeigen">Galaxie</button>`)}).join('')
+  +(empty.length?`<section class="kgsec kgempty"><div class="kgsh"><div class="kgst"><b>Noch offen</b><small>Hier weiß ATLAS noch nichts über dich.</small></div></div><div class="kgchips">${empty.map(a=>`<button type="button" data-kask="${esc(a)}" style="--c:${ACOL[a]}"><i></i>${esc(a)}<span>Erzählen</span></button>`).join('')}</div></section>`:'')}
+function drawKg(){}
 async function runDiag(b){const o=$('diagout');if(!sample){o.textContent='KI-Verbindung in dieser Ansicht nicht verfügbar (sample = null).';return}b.disabled=true;b.textContent='Teste …';const tr=[];const tm={id:'diag',role:'user',content:'Ich bin seit 2025 selbstständig und wohne in Köln.',show:''};
 o.textContent='sample.json vorhanden: '+(typeof sample.json==='function'?'ja':'nein')+'\n';try{const r=await extract(tm,tr);o.textContent+=tr.join('\n')+'\nErgebnis: '+(r.items||[]).map(i=>i.label).join(' · ');alog('Test ok',(r.items||[]).length,tr.join(' | '))}catch(e){o.textContent+=tr.join('\n')+'\nGesamt: '+errStr(e);alog('Test fehlgeschlagen',0,tr.join(' | '))}b.disabled=false;b.textContent='Analyse testen'}
 function nodeSheet(id){const n=S.kg.nodes.find(x=>x.id===id);if(!n)return;const ln=S.kg.links.filter(l=>l.a===id||l.b===id).map(l=>({rel:l.rel,o:S.kg.nodes.find(x=>x.id===(l.a===id?l.b:l.a))})).filter(x=>x.o);
@@ -1118,7 +1165,7 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
 <button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">3.0</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 4.4 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 4.5 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
