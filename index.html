@@ -61,8 +61,10 @@ if(tts){try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};document.addEventListener('touchend',unlock,{once:true,capture:true});document.addEventListener('click',unlock,{once:true,capture:true})}
 
 /* Diktat: SpeechRecognition, falls vorhanden */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let dict=null;
-if(SR){let rec=null,cbP=null,cbF=null,cbS=null;dict={start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=false;rec.onstart=()=>{cbS&&cbS({state:'listening'});res()};rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}if(part&&cbP)cbP({text:part});if(fin&&cbF)cbF({text:fin.trim()})};rec.onerror=e=>{cbS&&cbS({state:'idle',reason:e.error});if(e.error==='not-allowed')rej(err('not_granted'))};rec.onend=()=>{cbS&&cbS({state:'idle',reason:'stopped'})};rec.start()}catch(e){rej(err('unavailable'))}})},stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()},onPartial(cb){cbP=cb},onFinal(cb){cbF=cb},onState(cb){cbS=cb}}}
+const STANDALONE=navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+/* In Home-Bildschirm-Apps ist die Web-Spracherkennung von iOS unzuverlässig und kann die App einfrieren -> dort nie starten */
+const SR=STANDALONE?null:(window.SpeechRecognition||window.webkitSpeechRecognition);let dict=null;
+if(SR){let rec=null,cbP=null,cbF=null,cbS=null;dict={start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=false;rec.onstart=()=>{cbS&&cbS({state:'listening'});res()};rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}if(part&&cbP)cbP({text:part});if(fin&&cbF)cbF({text:fin.trim()})};rec.onerror=e=>{cbS&&cbS({state:'idle',reason:e.error});if(e.error==='not-allowed')rej(err('not_granted'))};rec.onend=()=>{clearTimeout(wd);cbS&&cbS({state:'idle',reason:'stopped'})};try{speechSynthesis.cancel()}catch(e){}const wd=setTimeout(()=>{try{rec.abort()}catch(e){}cbS&&cbS({state:'idle',reason:'timeout'});rej(err('unavailable'))},4000);const os=rec.onstart;rec.onstart=()=>{clearTimeout(wd);os()};rec.start()}catch(e){rej(err('unavailable'))}})},stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()},onPartial(cb){cbP=cb},onFinal(cb){cbF=cb},onState(cb){cbS=cb}}}
 
 /* Export: Teilen-Menü (iOS: in Dateien sichern) */
 const downloads={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/plain'});const file=new File([blob],filename,{type:blob.type});
@@ -301,6 +303,15 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
 .gc span{font-size:13px;line-height:1.35;color:rgba(235,235,245,.72);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @keyframes gcin{from{opacity:0;transform:translateY(18px) rotate(-4deg) scale(.9)}}
 @media (prefers-reduced-motion:reduce){.gc{animation:none}}
+.vhint{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:60;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:rgba(18,20,36,.92);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 0 0 .5px rgba(255,255,255,.16),0 12px 40px -12px rgba(10,132,255,.6);color:#fff;animation:vhin .4s cubic-bezier(.2,1.2,.3,1) both;max-width:560px;margin:0 auto}
+.vhint.out{opacity:0;transform:translateY(-10px);transition:.25s}
+.vhint i{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#0a84ff 0 38%,rgba(10,132,255,.25) 39% 100%);animation:vhp 1.4s ease-in-out infinite}
+.vhint b{display:block;font-size:15px}.vhint span{display:block;font-size:13px;color:rgba(235,235,245,.72);line-height:1.3}
+@keyframes vhin{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+@keyframes vhp{50%{transform:scale(1.18)}}
+#send.vcount{animation:vcp .87s ease-out 3}
+@keyframes vcp{0%{box-shadow:0 0 0 0 rgba(10,132,255,.75)}100%{box-shadow:0 0 0 12px rgba(10,132,255,0)}}
+#mic.on{background:#0a84ff;color:#fff}
 @media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 html.sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
 </style>
@@ -716,6 +727,16 @@ const TOOLS=[
 {name:'set_name',description:'Speichert den Vornamen.',inputSchema:{type:'object',properties:{name:{type:'string'}},required:['name']},execute(i){S.name=String(i.name||'').slice(0,40);save();return{ok:true}}},
 {name:'add_decision',description:'Legt eine Entscheidung ins Journal: t, exp (erwartetes Ergebnis), p (0–1), days (Prüfen in Tagen).',inputSchema:{type:'object',properties:{t:{type:'string'},exp:{type:'string'},p:{type:'number'},days:{type:'number'}},required:['t','exp','p']},execute(i){S.decs.push({id:uid(),t:String(i.t).slice(0,140),exp:String(i.exp).slice(0,160),p:Math.min(.99,Math.max(.01,+i.p||.5)),rev:addD(today(),Math.round(+i.days||90)),created:today(),out:null});save();return{ok:true}}}];
 function persistChat(){S.chat=hist.filter(h=>h.content||h.show).slice(-30).map(h=>({id:h.id,role:h.role,content:h.content,show:h.show,marks:(h.marks||[]).map(k=>({s:k.s,e:k.e,col:k.col,id:k.id})),learned:h.learned||[],an:(h.an==='run'||h.an==='retry'||h.an==='queued')?'off':h.an,err:h.err||'',local:!!h.local}));save()}
+
+/* ---- Sprachmodus: iPhone-Diktat über die Tastatur, automatisches Senden, ATLAS antwortet mit Stimme ---- */
+const VOICE={on:false,t:null,turn:false};
+function voiceHint(on){let h=$('vhint');const m=$('mic');if(m)m.classList.toggle('on',!!on);if(!on){if(h){h.classList.add('out');setTimeout(()=>h.remove(),250)}return}
+ if(!h){h=document.createElement('div');h.id='vhint';h.className='vhint';h.setAttribute('role','status');document.body.appendChild(h)}
+ h.innerHTML='<i></i><div><b>Sprich mit ATLAS</b><span>Tippe auf das Mikrofon unten auf deiner Tastatur. Machst du eine Pause, sende ich automatisch.</span></div>'}
+function voiceSend(){clearTimeout(VOICE.t);const q=$('q');const s=$('send');if(s)s.classList.remove('vcount');if(!VOICE.on)return;VOICE.on=false;voiceHint(false);if(q&&q.value.trim()){VOICE.turn=true;const v=q.value;try{q.blur()}catch(e){}ask(v)}}
+function voiceStart(){acUnlock();try{if(tts)tts.stop()}catch(e){}const q=$('q');if(!q)return;if(VOICE.on){voiceSend();return}VOICE.on=true;voiceHint(true);try{q.focus({preventScroll:true})}catch(e){q.focus()}}
+document.addEventListener('input',e=>{if(!VOICE.on||!e.target||e.target.id!=='q')return;clearTimeout(VOICE.t);const s=$('send');if(s){s.classList.remove('vcount');void s.offsetWidth}if(!e.target.value.trim())return;if(s)s.classList.add('vcount');VOICE.t=setTimeout(voiceSend,2600)},true);
+document.addEventListener('focusout',e=>{if(!VOICE.on||!e.target||e.target.id!=='q')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.id==='q')return;const q=$('q');if(q&&q.value.trim())voiceSend();else{VOICE.on=false;clearTimeout(VOICE.t);voiceHint(false)}},350)},true);
 async function ask(text){text=String(text||'').trim();if(!text||busy)return;acUnlock();if(curView()!=='start'&&curView()!=='gespraech'){location.hash='gespraech';await new Promise(r=>setTimeout(r,80))}
 const q=$('q');if(q){q.value='';q.style.height='auto';liveKeys=new Set();$('live').hidden=true}
 if(!sample&&window.ATLAS_PWA){aiSheet();return}
@@ -727,7 +748,7 @@ runAnalysis(m,1).then(ok=>{});
 const deep=/wochenreview|entscheidung|woche planen|finanz|briefing/i.test(text);let msgs=hist.filter(h=>h!==a&&(h.content||h.show)).slice(-14).map(h=>({role:h.role,content:h.content}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();msgs[0]={role:'user',content:sys()+'\n\n---\n'+msgs[0].content};
 ctl=new AbortController();const w=msgEl(a);const bub=w&&w.firstChild;let first=true;
 try{const r=await sample(msgs,{signal:ctl.signal,cache:false,modelTier:deep?'default':'quick',tools:TOOLS,onText:({text,delta})=>{a.think=false;a.content=text;if(!bub)return;if(first){bub.textContent='';first=false;if(ORB.mode==='think')orbMode('')}const s=document.createElement('span');s.className='rv';s.textContent=delta;bub.appendChild(s);if(bub.childNodes.length>60){bub.textContent=a.content}scrollEnd()}});
-a.think=false;a.content=r.text||a.content;if(bub)bub.textContent=a.content;if(S.set.voice&&tts)say(a)}
+a.think=false;a.content=r.text||a.content;if(bub)bub.textContent=a.content;if((S.set.voice||VOICE.turn)&&tts)say(a);VOICE.turn=false}
 catch(e){a.think=false;a.content=(e&&e.text)||(e&&e.code==='cancelled'?'Gestoppt.':e&&e.code==='rate_limited'?'Kurz überlastet. Versuch es gleich noch einmal.':e&&e.code==='not_granted'?'Die KI-Funktion ist für diese Seite nicht freigegeben.':e&&e.code==='auth'?'Dein API-Schlüssel wurde abgelehnt. Prüfe ihn unter Profil → KI-Verbindung.':e&&e.code==='model'?'Das eingestellte Modell ist nicht verfügbar. Prüfe Profil → KI-Verbindung.':e&&e.code==='no_key'?'Hinterlege deinen API-Schlüssel unter Profil → KI-Verbindung.':'Das hat nicht geklappt'+(e&&e.message?' ('+String(e.message).slice(0,90)+')':'')+'. Versuch es noch einmal.');if(bub)bub.textContent=a.content}
 busy=false;ctl=null;setSend(false);if(ORB.mode==='think')orbMode('');persistChat();renderAll2();setTimeout(retryPending,1200)}
 function renderAll2(){/* andere Ansichten aktualisieren, ATLAS selbst nicht neu aufbauen */vHeute();vPlan()}
@@ -756,7 +777,7 @@ else if(b.id==='kbtn')kgSheet();
 else if(b.id==='orbc'){ORB.kick=1;orbRun();acUnlock();chime('tick')}
 else if(b.id==='send'){if(busy&&ctl){ctl.abort();return}ask($('q').value)}
 else if(b.id==='vtg'){S.set.voice=!S.set.voice;b.setAttribute('aria-pressed',S.set.voice);if(!S.set.voice&&tts)try{tts.stop()}catch(x){}save();toast(S.set.voice?'ATLAS spricht seine Antworten':'Vorlesen aus')}
-else if(b.id==='mic'){acUnlock();if(!dict){$('q').focus();toast('Tippe auf das Mikrofon deiner Tastatur');return}if(b.classList.contains('on')){dict.stop().catch(()=>{});return}base=$('q').value?$('q').value+' ':'';dict.start().catch(()=>{dict=null;toast('Diktat hier nicht verfügbar')})}});
+else if(b.id==='mic'){acUnlock();if(!dict){voiceStart();return}if(b.classList.contains('on')){dict.stop().catch(()=>{});return}base=$('q').value?$('q').value+' ':'';dict.start().catch(()=>{dict=null;voiceStart()})}});
 
 /* ---- Wissensnetz ---- */
 let kgFilter='alle';
@@ -1026,7 +1047,7 @@ if(b.id==='msearch'){const i=$('mq');i.hidden=!i.hidden;if(!i.hidden)i.focus();e
 if(b.id==='mtime'){acUnlock();mapTimeTravel();return}
 if(b.id==='mlist'){kgSheet();return}
 if(b.id==='send'){if(busy&&ctl){ctl.abort();return}ask($('q').value);return}
-if(b.id==='mic'){acUnlock();if(!dict){$('q').focus();toast('Tippe auf das Mikrofon deiner Tastatur');return}if(b.classList.contains('on')){dict.stop().catch(()=>{});return}base=$('q').value?$('q').value+' ':'';dict.start().catch(()=>{dict=null;toast('Diktat hier nicht verfügbar')})}});
+if(b.id==='mic'){acUnlock();if(!dict){voiceStart();return}if(b.classList.contains('on')){dict.stop().catch(()=>{});return}base=$('q').value?$('q').value+' ':'';dict.start().catch(()=>{dict=null;toast('Diktat hier nicht verfügbar')})}});
 
 /* ---------------- MEHR ---------------- */
 function vMehr(){const due=S.decs.filter(d=>d.out==null&&d.rev<=today()).length;const finAge=diffD(today(),'2026-12-01');
@@ -1043,7 +1064,7 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
 <button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">3.0</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 4.0 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 4.1 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
@@ -1113,7 +1134,7 @@ function boot(){fxInit();hist=JSON.parse(JSON.stringify(S.chat||[]));rollover();
 boot();
 (async()=>{try{const u=await cuse('user');db=await cuse('db');if(!u||!db)return;userId=await u.id();const snap=await Promise.race([db.collection('data/users/'+userId).doc('os').get(),new Promise(r=>setTimeout(()=>r(null),10000))]);const v=snap&&(typeof snap.data==='function'?snap.data():snap);if(v&&typeof v==='object'&&(v.scores||v.v)){const local=S;S=migrate(v);if(local.checks.length>S.checks.length)S.checks=local.checks;$('ob').hidden=true;if(!S.set.onb)onboarding(0);if(!busy&&!hist.length)hist=JSON.parse(JSON.stringify(S.chat||[]));rollover();route();touch()}else flush()}catch(e){}})();
 (async()=>{try{sample=await cuse('sample')}catch(e){}try{tts=await cuse('tts');if(tts){tts.onState(({state})=>{if(state==='speaking')orbMode('speak');else if(ORB.mode==='speak')orbMode('')});if(tts.onPosition)tts.onPosition(({ms,charIndex})=>{if(speakMsg){speakIdx=Math.min(speakMsg.content.length,charIndex!=null?charIndex:Math.floor(ms/1000*14.5));refreshMsg(speakMsg)}})}}catch(e){}
-try{dict=await cuse('dictation');if(dict){dict.onPartial(({text})=>{if($('q')){$('q').value=base+text;liveScan()}});dict.onFinal(({text})=>{base+=text+' ';if($('q')){$('q').value=base;liveScan()}});dict.onState(({state})=>{const m=$('mic');if(m)m.classList.toggle('on',state==='listening');if(state==='listening')orbMode('listen');else{if(ORB.mode==='listen')orbMode('');if($('q')&&$('q').value.trim())ask($('q').value)}})}}catch(e){}aiChecked=true;if(location.hash==='#gespraech'&&!busy)vAtlas()})();
+try{dict=await cuse('dictation');if(dict){dict.onPartial(({text})=>{if($('q')){$('q').value=base+text;liveScan()}});dict.onFinal(({text})=>{base+=text+' ';if($('q')){$('q').value=base;liveScan()}});dict.onState(({state})=>{const m=$('mic');if(m)m.classList.toggle('on',state==='listening');if(state==='listening')orbMode('listen');else{if(ORB.mode==='listen')orbMode('');if($('q')&&$('q').value.trim()){VOICE.turn=true;ask($('q').value)}}})}}catch(e){}aiChecked=true;if(location.hash==='#gespraech'&&!busy)vAtlas()})();
 }
 </script>
 </body>
