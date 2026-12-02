@@ -6,19 +6,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var de=document.documentElement,last='';
-function sa(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
-function upd(){if(!document.body)return;var p=document.getElementById('__sat');
-if(!p){p=document.createElement('div');p.id='__sat';p.setAttribute('aria-hidden','true');p.style.cssText='position:absolute;visibility:hidden;pointer-events:none;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(p)}
-var sat=parseFloat(getComputedStyle(p).paddingTop)||0,land=innerWidth>innerHeight,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),ch=de.clientHeight,g=Math.round(full-ch);
-var ok=sa()&&sat>0&&g>0&&Math.abs(g-sat)<=12;window.__gap={standalone:sa(),sat:sat,full:full,ch:ch,ih:innerHeight,g:g,ok:ok};
-var k=ok?g+'':'0';if(k===last)return;last=k;de.style.setProperty('--gap',(ok?g:0)+'px');de.classList.toggle('gapfix',ok);try{dispatchEvent(new Event('resize'))}catch(e){}}
-document.addEventListener('DOMContentLoaded',upd);addEventListener('load',upd);addEventListener('pageshow',upd);
-addEventListener('resize',function(){setTimeout(upd,80)});addEventListener('orientationchange',function(){setTimeout(upd,400)});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(upd,120)})})();
-</script>
+<script>if(navigator.standalone===true)document.documentElement.classList.add('sa')</script>
 <script>/* ATLAS Web-App: ersetzt die Claude-Funktionen durch Geräte- und API-Funktionen */
 (function(){
 window.ATLAS_PWA=true;
@@ -300,12 +290,8 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border-bottom:.5px solid var(--sep)}td.r{text-align:right}tr:last-child td{border:0}
 .lc{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.orb,.orb.think,.orb.speak,.aura i,.rv,.msg,.lc,.lv.pop,.kq.fresh,.bub.scan::after,.cico,.shim{animation:none}.stage,.stage canvas,.cap{transition:none}.sheet,.toast,.sw::after{transition:none}}
-html.gapfix .tabbar{bottom:calc(-1*var(--gap))}
-html.gapfix .map{bottom:calc(50px + env(safe-area-inset-bottom) - var(--gap))}
-html.gapfix .sheet{bottom:calc(-1*var(--gap))}
-html.gapfix .scrim,html.gapfix .ob,html.gapfix .aura{bottom:calc(-1*var(--gap))}
-html.gapfix #fx{height:calc(100vh + var(--gap))}
-html.gapfix .composer{bottom:calc(58px + env(safe-area-inset-bottom) - var(--gap))}
+@media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
+html.sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
 </style>
 </head>
 <body>
