@@ -453,6 +453,24 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
 #kpplan .seg{margin-top:4px}
 .kpsheet .kpstep{box-shadow:none;background:transparent;padding:4px 4px 0 14px}
 .kptr{margin-top:8px;font-size:12.5px;color:var(--sec)}.kptr summary{cursor:pointer}.kptr div{margin-top:4px;overflow-wrap:anywhere}
+/* ---- Blinde Flecken ---- */
+.bscard{border-radius:22px;padding:14px 16px 12px;margin-bottom:14px;color:#fff;background:radial-gradient(110% 120% at 100% 0%,rgba(191,90,242,.32),transparent 60%),linear-gradient(160deg,#1b1330,#0a0716);box-shadow:0 14px 30px -20px rgba(191,90,242,.7),inset 0 0 0 .5px rgba(255,255,255,.1);cursor:pointer}
+.bshead{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bshead>div:nth-child(2){flex:1}
+.bscard small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#d9a6ff}
+.bseye{width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle,#000 0 26%,#bf5af2 30%,rgba(191,90,242,.25) 58%,transparent 72%);box-shadow:0 0 18px rgba(191,90,242,.6);animation:bspulse 2.6s ease-in-out infinite}
+@keyframes bspulse{50%{transform:scale(1.12);box-shadow:0 0 28px rgba(191,90,242,.9)}}
+.bsdot{width:8px;height:8px;border-radius:50%;background:#bf5af2;animation:bspulse 1s infinite}
+.bsscan{display:flex;align-items:center;gap:12px}.bsscan b{display:block;font-size:15px;margin-top:2px}
+.bsit b{display:block;font-size:17px;line-height:1.3;margin:6px 0 4px}.bsit p{margin:0;font-size:14.5px;line-height:1.4;opacity:.85}
+.bsit .bsw{margin-top:8px;font-size:13.5px;opacity:.7}
+.bsk{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bsty{font-size:12px;font-weight:700;color:#fff;background:#bf5af2;border-radius:8px;padding:3px 8px}
+.bssev{margin-left:auto;font-size:10px;letter-spacing:2px;color:#d9a6ff}
+.bsit .kpbtns{margin-top:12px}.bsit .kpbtns .btn{min-height:40px;font-size:14.5px;padding:0 8px}
+.btn.bsbtn{background:#bf5af2;color:#fff}
+.bscard .btn.sec{background:rgba(255,255,255,.12);color:#fff}
+.bscard .link{color:#d9a6ff;margin-top:8px}
+#sheet .bsit p{opacity:1;color:var(--label)}#sheet .bsit .bsw{color:var(--sec)}#sheet .bssev{color:#bf5af2}
 @media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 html.sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
 </style>
@@ -565,7 +583,7 @@ function vHeute(){const t=today(),c=checkOn(t),cp=capacity(),cs=consistency(),e7
 const back=S.lastSeen&&diffD(t,S.lastSeen)>=3&&!S.pause.on;
 const goals=S.week.goals.filter(g=>g.t);const open=goals.filter(g=>!g.d);
 let h=`<div class="lt" style="position:relative;padding-right:52px"><div class="d">${esc(dateLine())}</div><h1>${esc(greet())}${S.name?', '+esc(S.name):''}</h1><a class="mav" href="#mehr" aria-label="Mehr" style="position:absolute;right:4px;top:22px">${esc((S.name||'Du').charAt(0).toUpperCase())}</a></div>`;
-h+=kpToday();setTimeout(kpAuto,1500);
+h+=kpToday();h+=bsToday();setTimeout(kpAuto,1500);setTimeout(()=>bsAuto(false),2500);
 if(safety())h+=`<div class="banner red">${IC.life.replace('<svg','<svg width="26" height="26" style="color:var(--red);flex:none"')}<div><b>Die letzten Tage waren schwer.</b><p>Du musst das nicht allein tragen. TelefonSeelsorge, kostenfrei und rund um die Uhr: 0800 111 0 111, 0800 111 0 222 oder 116 123. Im Notfall: 112.</p></div></div>`;
 if(S.pause.on)h+=`<div class="banner orange">${IC.pause.replace('<svg','<svg width="24" height="24" style="color:var(--orange);flex:none"')}<div><b>Pausenmodus seit ${esc(new Date(S.pause.from+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'}))}</b><p>Deine Konstanz läuft nicht weiter. Erhol dich gut.</p><button class="link" data-act="unpause">Pause beenden</button></div></div>`;
 else if(back)h+=`<div class="banner blue">${IC.flag.replace('<svg','<svg width="24" height="24" style="color:var(--blue);flex:none"')}<div><b>Willkommen zurück.</b><p>${diffD(t,S.lastSeen)} Tage Pause sind kein Scheitern. Heute ist ein neuer Start – ein Check-in reicht.</p></div></div>`;
@@ -833,7 +851,7 @@ function center(el){const r=el.getBoundingClientRect();return[r.left+r.width/2,r
 function orbPoint(){const o=$('orbc');if(o){const r=o.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)return[r.left+r.width/2,r.top+r.height/2]}const k=$('kbtn');return k?center(k):[innerWidth/2,60]}
 let kShown=0;
 function bumpCount(){kShown=Math.min(S.kg.nodes.length,kShown+1);const k=$('kcount')||$('mcount');if(k){k.textContent=$('mcount')?S.kg.nodes.length-MAP.pend.size:kShown;k.classList.remove('bump');void k.offsetWidth;k.classList.add('bump')}}
-function stage(m,res){const{ev,mood,risk}=res;m.an=ev.length?'done':'none';m.learned=[];
+function stage(m,res){const{ev,mood,risk}=res;if(ev&&ev.length)setTimeout(()=>{try{bsAuto(false)}catch(e){}},3500);m.an=ev.length?'done':'none';m.learned=[];
 if(risk!=='none')capPush({col:'#ff453a',kick:'ATLAS ist für dich da',title:'Du musst das nicht allein tragen.',sub:'TelefonSeelsorge, kostenfrei, rund um die Uhr: 0800 111 0 111 · 0800 111 0 222 · 116 123. Im Notfall 112.'});
 if(!ev.length){refreshMsg(m);orbMode('');return}
 const batch=ev.length>3;const gap=batch?420:760;const onMap=curView()==='start'&&!!$('mapc');const delay=onMap?800:0;if(onMap){ev.filter(e=>e.k==='add').forEach(e=>MAP.pend.add(e.n.id));mapLayout(60);mapStat();mapChips();mapFit(ev.map(e=>e.n.id),false,true)}
@@ -850,7 +868,7 @@ if(e.k!=='confirm'&&(!batch||c.btn))capPush(c)}),250)},delay+i*gap));
 setTimeout(()=>{orbMode('');if(mood&&!checkOn(today()))capPush({col:'#ff375f',kick:'Check-in erkannt',title:'Energie heute: '+mood+'/10',sub:'Aus deiner Nachricht abgeleitet.',btn:'Als Check-in speichern',act:()=>{S.checks=S.checks.filter(c=>c.d!==today()).concat({d:today(),e:mood,o:'',b:'',od:null}).sort((a,b)=>a.d<b.d?-1:1);save()}});persistChat()},delay+ev.length*gap+1600)}
 
 /* ---- Fragen & Antworten ---- */
-function sys(){return sysBase()+kpSys()}
+function sys(){return sysBase()+kpSys()+bsSys()}
 function sysBase(){const cp=capacity(),P=patterns();const st={name:S.name,heute:today(),lebensrad:S.scores,vision:S.vision,jahresziele:S.year.filter(Boolean),quartal:S.quarter,woche:S.week.goals.map(g=>({t:g.t,wenn:g.wenn,dann:g.dann,erledigt:g.d})),kapazitaet:cp,letzteChecks:S.checks.slice(-7),muster:P.list.map(x=>x.t),offeneEntscheidungen:S.decs.filter(d=>d.out==null).map(d=>({t:d.t,p:d.p,pruefen:d.rev})),pause:S.pause.on,kapital:S.fin.cap};
 const kn=kgTop(45).map(n=>'['+tName(n.type)+'|'+n.area+'] '+n.fact+(n.due?' (bis '+n.due+')':'')).join('\n');
 return `Du bist ATLAS, das persönliche Life OS des Nutzers: Stabschef, Coach und Red Team. Deutsch, per du, ehrlich, konkret, warm, ohne Floskeln.
@@ -1110,6 +1128,8 @@ function mapDraw(now){const x=MAP.x,W=MAP.W,H=MAP.H,c=MAP.cam,t=(now-MAP.t0)/100
   x.globalAlpha=h.dim*(h.k?.75:.3)*(.6+.4*h.vit);const fr=hr*4.2;x.save();x.translate(h.x,h.y);x.rotate(t*.05+h.i);x.drawImage(flare(ACOL[h.a]),-fr,-fr,fr*2,fr*2);x.restore();
   x.globalAlpha=h.dim*(h.k?1:.55);x.drawImage(spr('#ffffff','ff','aa'),h.x-hr*1.3,h.y-hr*1.3,hr*2.6,hr*2.6);if(kick){x.globalAlpha=kick*.9*h.dim;x.drawImage(spr(ACOL[h.a],'ff','66'),h.x-hr*3,h.y-hr*3,hr*6,hr*6)}});
  x.globalCompositeOperation='source-over';
+ if(!MAP.bsT||now-MAP.bsT>2000){MAP.bsT=now;try{MAP.bsA=bsAreas()}catch(e){MAP.bsA=new Set()}}
+ HB.forEach(h=>{if(!MAP.bsA||!MAP.bsA.has(h.a))return;const sy=MAP.sys[h.a];const hr=Math.max(5,(sy?sy.hr:12)*c.s*h.f);x.save();x.translate(h.x,h.y);x.rotate(-t*.4);x.globalAlpha=h.dim*(.55+.35*Math.sin(t*2.2));x.strokeStyle='#bf5af2';x.lineWidth=2;x.setLineDash([4,7]);x.beginPath();x.arc(0,0,hr+15,0,TAU);x.stroke();x.setLineDash([]);x.restore();x.lineWidth=1});
  HB.forEach(h=>{const sy=MAP.sys[h.a];const hr=Math.max(5,(sy?sy.hr:12)*c.s*h.f);const cov=Math.min(1,h.k/8);x.globalAlpha=h.dim;x.lineCap='round';x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=2;x.beginPath();x.arc(h.x,h.y,hr+7,0,TAU);x.stroke();
   if(h.k){x.strokeStyle=ACOL[h.a];x.lineWidth=2.4;x.beginPath();x.arc(h.x,h.y,hr+7,-Math.PI/2,-Math.PI/2+Math.max(.04,cov)*TAU);x.stroke()}else{x.fillStyle='rgba(255,255,255,.9)';x.font='600 '+Math.round(Math.max(13,hr*1.3))+'px -apple-system,Inter,sans-serif';x.textAlign='center';x.fillText('+',h.x,h.y+Math.max(13,hr*1.3)*.36)}x.lineCap='butt';x.lineWidth=1});
  /* Nordstern: goldener Stern über der Galaxie, Fäden zu den Details, die ihn tragen */
@@ -1208,7 +1228,7 @@ function mapCard(){const el=$('mcard');if(!el)return;const n=MAP.sel&&S.kg.nodes
  const ms=memStrength(n,today());q('.mmeta').textContent='Gelernt '+new Date(n.created+'T12:00').toLocaleDateString('de-DE')+' · '+(n.seen||1)+'× bestätigt · Erinnerung '+Math.round(ms*100)+' % · Sicherheit '+Math.round((n.conf||.7)*100)+' %'+(n.due?' · Zeitpunkt '+new Date(n.due+'T12:00').toLocaleDateString('de-DE'):'')+(n.raw?' · Rohnotiz':'');
  mapSize();if(ln.length){const L=q('.mlinks');ln.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='lc';b.dataset.mgo=x.o.id;b.style.setProperty('--c',tCol(x.o.type));const i=document.createElement('i');b.append(i,document.createTextNode((x.rel?x.rel+': ':'')+x.o.label));L.appendChild(b)})}}
 function mapStat(){const el=$('mstat');if(!el)return;const N=S.kg.nodes;const cnt={};N.forEach(n=>cnt[n.area]=(cnt[n.area]||0)+1);const prof=Math.round(AREAS.reduce((s,a)=>s+Math.min(1,(cnt[a]||0)/8),0)/AREAS.length*100);const td=N.filter(n=>n.created===today()).length;
- el.innerHTML='';const a=document.createElement('span');a.id='mcount';a.className='kcount';a.textContent=N.length;el.append(a,document.createTextNode(' Details · Profil '+prof+' %'+(td?' · heute +'+td:'')));$('mempty').hidden=N.length>0}
+ el.innerHTML='';const a=document.createElement('span');a.id='mcount';a.className='kcount';a.textContent=N.length;let bn=0;try{bn=bsAll().length}catch(e){}el.append(a,document.createTextNode(' Details · Profil '+prof+' %'+(td?' · heute +'+td:'')+(bn?' · '+bn+(bn===1?' blinder Fleck':' blinde Flecken'):'')));$('mempty').hidden=N.length>0}
 function mapChips(){const el=$('mchips');if(!el)return;const types=[...new Set(S.kg.nodes.map(n=>n.type))];el.innerHTML=`<button type="button" data-mf="alle" class="${MAP.filter==='alle'?'on':''}">Alle</button>`+types.map(t=>`<button type="button" data-mf="${t}" class="${MAP.filter===t?'on':''}"><i class="dot" style="background:${tCol(t)}"></i>${tName(t)}</button>`).join('');el.hidden=types.length<2}
 function mapTimeTravel(){const N=S.kg.nodes;if(N.length<2){toast('Zeitreise ab zwei Details');return}const ds=N.map(n=>n.created).sort();const from=addD(ds[0],-1),to=today();MAP.sel=null;MAP.focus=null;mapCard();MAP.tl={t0:performance.now(),dur:Math.min(9000,2500+N.length*120),from,to,d:from};const lb=$('mtl');lb.hidden=false;mapFit(null);mapRun()}
 
@@ -1259,7 +1279,7 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
 <button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">3.0</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 5.0.4 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 5.1 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
@@ -1332,7 +1352,7 @@ function kpInput(){const N=S.kg.nodes.slice().sort((a,b)=>(b.imp-a.imp)||String(
   verknuepfungen:S.kg.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).slice(0,140).map(l=>[l.a,l.b,l.rel||'']),
   lebensrad:S.scores,energie7Tage:e7.n?Math.round(e7.a*10)/10:null,kapazitaet:capacity(),checkins:S.checks.slice(-14).map(x=>({d:x.d,e:x.e,m:x.m,f:x.f})),
   plan:{vision:S.vision||'',jahresziele:S.year.filter(Boolean),quartal:S.quarter,woche:S.week.goals.filter(g=>g.t).map(g=>({t:g.t,erledigt:!!g.d})),entscheidungen:S.decs.filter(d=>d.out==null).map(d=>d.t)},
-  verlauf:c.hist.slice(-20).map(h=>({schritt:h.t,status:h.s==='done'?'erledigt':h.s==='skip'?'zurückgestellt':'in Woche übernommen',am:h.at}))}}
+  blindeFlecken:(typeof bsAll==='function'?bsAll().slice(0,5).map(x=>x.titel+': '+x.beob):[]),verlauf:c.hist.slice(-20).map(h=>({schritt:h.t,status:h.s==='done'?'erledigt':h.s==='skip'?'zurückgestellt':'in Woche übernommen',am:h.at}))}}
 function kpPrompt(tool){const inp=kpInput();return `Du bist die Analyse-Engine des Kompass von ATLAS, einem persönlichen zweiten Gehirn. Aufgabe: Aus dem gesamten Wissen über den Nutzer ein präzises Lagebild erstellen und die nächsten Schritte im echten Leben ableiten, die sein Potenzial maximal entfalten und auf sein wichtigstes Ziel einzahlen.
 
 DATEN (JSON):
@@ -1346,7 +1366,8 @@ REGELN
 5. Schritte: 6 bis 9, konkret, mit Verb beginnend, im echten Leben ausführbar, jeweils mit Wenn-dann-Plan (Auslöser aus seinem Alltag, wenn bekannt) und einem Zwei-Minuten-Einstieg. Mindestens ein Schritt für heute mit aufwand ≤ 2. Berücksichtige Energie und Kapazität: bei niedriger Energie leichtere Schritte. Wiederhole nichts, was im Verlauf als erledigt oder zurückgestellt steht, außer als klarer Folgeschritt.
 6. Bei Finanzen, Recht, Steuern oder Gesundheit: wo sinnvoll, empfiehl Fachleute statt eigener Detailberatung.
 7. Jede Aussage nennt in "belege" die IDs der Details, auf denen sie beruht (nur IDs aus den Daten). Ohne Beleg: leeres Array.
-8. Deutsch, per du, klar, ohne Floskeln. "warum" in seinen eigenen Worten, wo möglich.
+8. Berücksichtige "blindeFlecken": greife die wichtigsten im Lagebild oder in den Schritten auf.
+9. Deutsch, per du, klar, ohne Floskeln. "warum" in seinen eigenen Worten, wo möglich.
 
 ${tool?'ANTWORT: Fülle alle Felder des vorgegebenen Schemas nach diesem Muster aus.\nMuster:':'ANTWORT: ausschließlich dieses JSON-Objekt:'}
 {"nordstern":{"titel":"max 60 Zeichen","warum":"1–2 Sätze","metrik":{"name":"woran man es misst","ist":"aktueller Stand oder leer","ziel":"Zielwert"},"frist":"YYYY-MM-DD oder null","sicherheit":0.0,"belege":["id"],"wechsel":false},
@@ -1415,7 +1436,7 @@ function kpRunHtml(){return `<section class="kprun" aria-live="polite"><div clas
 function kpPaintRun(){const el=document.querySelector('.kprun ol');if(!el)return;el.querySelectorAll('li').forEach((li,i)=>li.className=i<KP.stage?'ok':i===KP.stage?'now':'')}
 function kpHtml(){const c=CP(),r=c.res,N=S.kg.nodes.length;let h='';
  if(KP.running)return kpRunHtml();
- if(KP.err)h+=`<div class="banner orange"><div><b>Analyse nicht abgeschlossen</b><p>${esc(kpErrText(KP.err))}</p>${KP.trail&&KP.trail.length?`<details class="kptr"><summary>Technische Details</summary><div>ATLAS 5.0.4</div>${KP.trail.map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}<button class="link" type="button" data-kpr="1">Erneut versuchen</button></div></div>`;
+ if(KP.err)h+=`<div class="banner orange"><div><b>Analyse nicht abgeschlossen</b><p>${esc(kpErrText(KP.err))}</p>${KP.trail&&KP.trail.length?`<details class="kptr"><summary>Technische Details</summary><div>ATLAS 5.1</div>${KP.trail.map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}<button class="link" type="button" data-kpr="1">Erneut versuchen</button></div></div>`;
  if(!r){if(N<5)return h+`<section class="kpempty"><div class="kpstar kpbig"></div><h3>Dein Kompass erwacht</h3><p>ATLAS kennt erst ${N} ${N===1?'Detail':'Details'} über dich. Ab 5 Details erkennt er dein wichtigstes Ziel und leitet deine nächsten Schritte ab.</p><button class="btn" type="button" data-kpchat="Was ist gerade das größte Ziel in meinem Leben, und warum? Frag mich gezielt danach.">Mit ATLAS darüber sprechen</button></section>`;
   return h+`<section class="kpempty"><div class="kpstar kpbig"></div><h3>Bereit für deinen Kompass</h3><p>ATLAS kennt ${N} Details und ${S.kg.links.length} Verknüpfungen. Er erkennt daraus dein wichtigstes Ziel, deinen größten Engpass und die Schritte mit der stärksten Wirkung.</p><button class="btn" type="button" data-kpr="1">Kompass berechnen</button><p class="foot" style="margin-top:10px">Etwa 20–40 Sekunden · ca. 0,04 $</p></section>`}
  const ns=r.nordstern,conf=c.ns&&c.ns.confirmed,title=conf?c.ns.title:ns.titel;
@@ -1429,6 +1450,7 @@ function kpHtml(){const c=CP(),r=c.res,N=S.kg.nodes.length;let h='';
  h+=`<h2>Dein nächster Schritt</h2>`;h+=nx?kpStepCard(nx,true):`<section class="card"><p class="muted" style="margin:0">Alle Schritte bearbeitet. Stark! Berechne den Kompass neu, um die nächsten zu bekommen.</p><div style="margin-top:12px"><button class="btn" type="button" data-kpr="1">Neu berechnen</button></div></section>`;
  const L=r.lage;h+=`<h2>Lagebild</h2><section class="card kplage">${L.zusammenfassung?`<p class="kpsum">${esc(L.zusammenfassung)}</p>`:''}<div class="kp2">${L.engpass.t?`<div class="kpt eng"><small>Engpass</small><b>${esc(L.engpass.t)}</b><p>${esc(L.engpass.warum)}</p>${kpChips(L.engpass.belege)}</div>`:''}${L.hebel.t?`<div class="kpt heb"><small>Größter Hebel</small><b>${esc(L.hebel.t)}</b><p>${esc(L.hebel.warum)}</p>${kpChips(L.hebel.belege)}</div>`:''}</div>
  ${L.staerken.length?`<h4>Was dich trägt</h4><ul class="kpl ok">${L.staerken.map(x=>`<li><span>${esc(x.t)}</span>${kpChips(x.belege)}</li>`).join('')}</ul>`:''}${L.risiken.length?`<h4>Risiken</h4><ul class="kpl risk">${L.risiken.map(x=>`<li><span>${esc(x.t)}</span>${kpChips(x.belege)}</li>`).join('')}</ul>`:''}${L.weglassen.length?`<h4>Bewusst weglassen</h4><ul class="kpl stop">${L.weglassen.map(x=>`<li><span>${esc(x.t)}</span>${x.warum?`<small>${esc(x.warum)}</small>`:''}</li>`).join('')}</ul>`:''}</section>`;
+ h+=bsKompass();
  const rest=open.slice(1);if(rest.length){h+=`<h2>Weitere Schritte</h2>`;['heute','woche','monat'].forEach(hz=>{const L2=rest.filter(x=>x.horizont===hz);if(!L2.length)return;h+=`<div class="kph3">${KP_H[hz]}</div><div class="rows">${L2.map(x=>`<button class="row kprow" type="button" data-kpst="${x.id}" style="--c:${ACOL[x.bereich]||'#0a84ff'}"><i class="kpbar"></i><div class="tx">${esc(x.titel)}<small>${esc(x.bereich)} · Wirkung ${x.wirkung}/5 · Aufwand ${x.aufwand}/5</small></div>${CHEV}</button>`).join('')}</div>`})}
  const doneL=r.schritte.filter(x=>c.fb[x.id]&&c.fb[x.id].s==='done');if(doneL.length)h+=`<p class="foot" style="text-align:left;margin:6px 4px 0">${doneL.length} ${doneL.length===1?'Schritt':'Schritte'} erledigt: ${doneL.map(x=>esc(x.titel)).join(' · ')}</p>`;
  if(r.meilensteine.length)h+=`<h2>Meilensteine · 90 Tage</h2><section class="card kpmil">${r.meilensteine.map(m=>`<button type="button" class="kpmi ${c.ms[m.id]?'done':''}" data-kpm="${m.id}"><span class="chk" role="checkbox" aria-checked="${!!c.ms[m.id]}"></span><div><b>${esc(m.titel)}</b><small>${m.datum?esc(new Date(m.datum+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'})):''}${m.messung?' · '+esc(m.messung):''}</small></div></button>`).join('')}</section>`;
@@ -1467,6 +1489,87 @@ function kpSys(){const c=CP(),r=c.res;if(!r)return'';const nx=kpOpen().slice(0,3
 function kpToday(){const c=CP(),r=c.res;if(!r){if(S.kg.nodes.length>=5)return `<a class="kptoday" href="#plan"><div class="kpstar sm"></div><div><small>Kompass</small><b>Finde deinen Nordstern</b><span>ATLAS kennt genug über dich, um deine nächsten Schritte abzuleiten.</span></div>${CHEV}</a>`;return''}
  const x=kpNext();return `<a class="kptoday" href="#plan"><div class="kpstar sm"></div><div><small>${esc((c.ns&&c.ns.title)||r.nordstern.titel)}</small><b>${x?esc(x.titel):'Alle Schritte erledigt'}</b><span>${x?esc(x.einstieg?'Start: '+x.einstieg:x.warum):'Zeit für eine Neuberechnung.'}</span></div>${CHEV}</a>`}
 try{window.__KP={KP,kpRender,CP,kpRun}}catch(e){}
+
+
+/* ================= BLINDE FLECKEN: dauerhaft, so früh wie möglich ================= */
+const BS={running:false,err:null};
+const BS_TYP={widerspruch:'Widerspruch',vermeidung:'Vermeidung',annahme:'Annahme',risiko:'Übersehenes Risiko',luecke:'Lücke',staerke:'Ungenutzte Stärke',muster:'Muster'};
+const BS_Q={Gesundheit:'Wie geht es dir körperlich gerade wirklich – Schlaf, Bewegung, Ernährung?',Finanzen:'Wie sieht deine finanzielle Lage gerade konkret aus?',Karriere:'Wo stehst du beruflich, und was willst du dort erreichen?',Lernen:'Was lernst du gerade – oder was würdest du gern können?',Beziehungen:'Wer sind die wichtigsten Menschen in deinem Leben, und wie geht es euch?',Sinn:'Wofür machst du das alles – was gibt dir Sinn?',Sicherheit:'Wie abgesichert bist du – Rücklagen, Versicherungen, Wohnen, Gesundheit im Notfall?'};
+function BSD(){if(!S.blind||typeof S.blind!=='object')S.blind={};const b=S.blind;b.ai=b.ai||[];b.st=b.st||{};b.n=b.n||0;return b}
+function bsHash(s){let h=7;for(const ch of String(s).toLowerCase().replace(/[^a-z0-9äöüß]/g,''))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h).toString(36)}
+/* Ebene 1: lokale Regeln, kostenlos, bei jedem Aufruf */
+function bsLocal(){const N=S.kg.nodes,L=S.kg.links,out=[];if(N.length<5)return out;const cnt={};N.forEach(n=>cnt[n.area]=(cnt[n.area]||0)+1);
+ const linked=new Set();L.forEach(l=>{linked.add(l.a);linked.add(l.b)});const t=today();
+ const add=(key,o)=>out.push(Object.assign({id:'L:'+key,src:'lokal',schwere:2,belege:[]},o));
+ if(N.length>=10){AREAS.filter(a=>!cnt[a]).sort((a,b)=>['Sicherheit','Gesundheit','Beziehungen','Finanzen'].indexOf(b)-['Sicherheit','Gesundheit','Beziehungen','Finanzen'].indexOf(a)).slice(0,2).forEach(a=>add('leer:'+a,{typ:'luecke',bereich:a,titel:'Über '+a+' sprichst du nie',beob:'Bei '+N.length+' Details über dich gibt es zu '+a+' noch kein einziges.',warum:'Was nie zur Sprache kommt, wird selten geplant – und überrascht dann.',frage:BS_Q[a],schwere:['Sicherheit','Gesundheit'].includes(a)?2:1}))}
+ if(N.length>=12){const top=AREAS.slice().sort((a,b)=>(cnt[b]||0)-(cnt[a]||0))[0];const sh=(cnt[top]||0)/N.length;if(sh>.45)add('fokus:'+top,{typ:'vermeidung',bereich:top,titel:'Fast alles dreht sich um '+top,beob:Math.round(sh*100)+' % von allem, was du erzählst, betrifft '+top+'.',warum:'Starker Fokus ist eine Stärke – bis ein vernachlässigter Bereich zum Engpass wird.',frage:'Was kommt gerade zu kurz, während du dich auf '+top+' konzentrierst?',schwere:1})}
+ const C=S.compass&&S.compass.res;const stepBel=new Set(C?C.schritte.flatMap(x=>x.belege):[]);const wk=S.week.goals.map(g=>String(g.t||'').toLowerCase()).join(' ');
+ N.filter(n=>n.type==='ziel'&&n.imp>=2&&!linked.has(n.id)&&!stepBel.has(n.id)&&!wk.includes(String(n.label).toLowerCase().split(' ')[0])).slice(0,2).forEach(n=>add('ziel:'+n.id,{typ:'luecke',bereich:n.area,titel:'Ziel ohne Weg: '+n.label,beob:'„'+n.label+'“ ist dir wichtig, aber nichts in deinem Leben ist bisher damit verbunden – kein Schritt, keine Gewohnheit.',warum:'Ziele ohne ersten Schritt bleiben Wünsche.',frage:'Was wäre der allererste konkrete Schritt zu „'+n.label+'“?',belege:[n.id]}));
+ N.filter(n=>n.type==='sorge'&&n.imp>=2&&!linked.has(n.id)).slice(0,2).forEach(n=>add('sorge:'+n.id,{typ:'risiko',bereich:n.area,titel:'Sorge ohne Plan: '+n.label,beob:'Du hast „'+n.label+'“ als Sorge genannt, aber noch keinen Umgang damit.',warum:'Unbearbeitete Sorgen kosten jeden Tag Energie, auch unbewusst.',frage:'Was würde dir bei „'+n.label+'“ am meisten Sicherheit geben?',belege:[n.id]}));
+ if(S.compass&&S.compass.hist&&C){const sk={};S.compass.hist.filter(h=>h.s==='skip'&&diffD(t,h.at)<=21).forEach(h=>{const st=C.schritte.find(x=>x.titel===h.t);const a=st?st.bereich:'';if(a)sk[a]=(sk[a]||0)+1});Object.entries(sk).filter(([a,k])=>k>=2).forEach(([a,k])=>add('skip:'+a,{typ:'vermeidung',bereich:a,titel:'Du schiebst '+a+' auf',beob:k+' Schritte im Bereich '+a+' hast du in drei Wochen zurückgestellt.',warum:'Wiederholtes Aufschieben zeigt oft eine Hürde, die noch keiner benannt hat.',frage:'Was macht Schritte bei '+a+' gerade so schwer?'}))}
+ AREAS.forEach(a=>{const sc=+(S.scores&&S.scores[a])||0;const so=N.filter(n=>n.area===a&&n.type==='sorge');if(sc>=7&&so.length>=2)add('rad:'+a,{typ:'annahme',bereich:a,titel:a+': Gefühl und Fakten passen nicht',beob:'Im Lebensrad gibst du '+a+' '+sc+'/10, erzählst aber von '+so.length+' Sorgen dort.',warum:'Eine zu positive Einschätzung verdeckt manchmal, wo Handlungsbedarf ist.',frage:'Wie gut läuft '+a+' wirklich, wenn du ehrlich bist?',belege:so.slice(0,3).map(n=>n.id)})});
+ const e1=avgE(7),e0=avgE(7,7);if(e1.n>=4&&e0.n>=4&&e0.a-e1.a>=1.5)add('energie',{typ:'risiko',bereich:'Gesundheit',titel:'Deine Energie sinkt',beob:'Ø '+fmt(e1.a)+' in den letzten 7 Tagen gegenüber '+fmt(e0.a)+' davor.',warum:'Sinkende Energie kündigt Erschöpfung oft Wochen vorher an.',frage:'Was zieht dir gerade Energie – und was würde sie zurückbringen?'});
+ N.filter(n=>n.imp>=3&&diffD(t,n.updated||n.created)>45).slice(0,1).forEach(n=>add('alt:'+n.id,{typ:'annahme',bereich:n.area,titel:'Gilt das noch? '+n.label,beob:'Seit über 45 Tagen hast du „'+n.label+'“ nicht mehr bestätigt.',warum:'Pläne auf altem Wissen führen in die falsche Richtung.',frage:'Ist „'+n.label+'“ noch aktuell?',schwere:1,belege:[n.id]}));
+ return out}
+/* Alle offenen Funde, sortiert */
+function bsAll(){const b=BSD();const ids=new Set(S.kg.nodes.map(n=>n.id));const all=[...bsLocal(),...b.ai.map(x=>Object.assign({},x,{belege:(x.belege||[]).filter(i=>ids.has(i))}))];return all.filter(x=>!b.st[x.id]).sort((p,q)=>(q.schwere-p.schwere)||String(q.last||'').localeCompare(String(p.last||'')))}
+function bsAreas(){const s=new Set();bsAll().forEach(x=>{if(x.bereich)s.add(x.bereich);(x.belege||[]).forEach(id=>{const n=S.kg.nodes.find(k=>k.id===id);if(n)s.add(n.area)})});return s}
+/* Ebene 2: KI-Tiefenscan (Haiku, strukturierte Ausgabe) */
+const BS_SCHEMA={type:'object',additionalProperties:false,properties:{neu:{type:'array',items:{type:'object',additionalProperties:false,properties:{typ:{type:'string',enum:Object.keys(BS_TYP)},bereich:{type:'string',enum:AREAS},titel:{type:'string',description:'max 60 Zeichen, konkret'},beobachtung:{type:'string',description:'was genau auffällt, mit Bezug auf seine Daten'},warum:{type:'string',description:'warum das wichtig ist'},frage:{type:'string',description:'eine Frage, die den Fleck klärt'},schwere:{type:'number',description:'1 bis 3'},belege:{type:'array',items:{type:'string'}}},required:['typ','bereich','titel','beobachtung','warum','frage','schwere','belege']}},geloest:{type:'array',items:{type:'string'},description:'IDs bisheriger Funde, die durch neue Daten geklärt sind'}},required:['neu','geloest']};
+function bsPrompt(){const b=BSD();const N=S.kg.nodes.slice().sort((a,c)=>(c.imp-a.imp)||String(c.updated||c.created).localeCompare(String(a.updated||a.created))).slice(0,150);const ids=new Set(N.map(n=>n.id));
+ const userMsgs=(S.chat||[]).filter(m=>m.role==='user').slice(-12).map(m=>String(m.content).slice(0,300));const C=S.compass&&S.compass.res;
+ const inp={heute:today(),details:N.map(n=>({id:n.id,typ:n.type,bereich:n.area,label:n.label,fakt:n.fact,wichtig:n.imp,bestaetigt:n.seen||1,seit:n.created})),verknuepfungen:S.kg.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).slice(0,120).map(l=>[l.a,l.b,l.rel||'']),lebensrad:S.scores,checkins:S.checks.slice(-14).map(x=>({d:x.d,e:x.e,m:x.m,f:x.f})),
+  kompass:C?{nordstern:(S.compass.ns&&S.compass.ns.title)||C.nordstern.titel,engpass:C.lage.engpass.t,verlauf:(S.compass.hist||[]).slice(-12)}:null,letzteNachrichten:userMsgs,
+  offeneFunde:b.ai.filter(x=>!b.st[x.id]).map(x=>({id:x.id,titel:x.titel})),abgelehnt:b.ai.filter(x=>b.st[x.id]==='dismissed').map(x=>x.titel).slice(-20)};
+ return `Du bist der Blinde-Flecken-Detektor von ATLAS, dem zweiten Gehirn des Nutzers. Finde, was er wahrscheinlich NICHT selbst sieht.
+
+DATEN:
+${JSON.stringify(inp)}
+
+SUCHE NACH
+- widerspruch: Aussagen oder Zahlen, die nicht zusammenpassen (z. B. zwei verschiedene Beträge für dasselbe), oder er sagt A und tut B.
+- vermeidung: Themen, um die er kreist, ohne zu handeln; Bereiche, die er auffällig meidet.
+- annahme: unausgesprochene Annahmen, auf denen seine Pläne stehen und die riskant sind.
+- risiko: Gefahren, die sich aus seinen eigenen Daten ergeben, die er aber nicht anspricht.
+- staerke: Fähigkeiten oder Ressourcen, die er hat, aber für sein Ziel nicht nutzt.
+- muster: wiederkehrende Zusammenhänge (z. B. Energie und Wochentag, Stimmung und Thema).
+
+REGELN
+1. Nur echte, nicht offensichtliche Funde mit konkretem Bezug auf seine Daten. Keine Allgemeinplätze, keine Ratschläge ohne Beleg.
+2. Jeder Fund nennt in "belege" die IDs der Details (nur IDs aus den Daten); ohne Beleg nur bei Typ muster mit Check-ins.
+3. Höchstens 4 neue Funde, die wichtigsten zuerst. Lieber 0 als ein schwacher Fund.
+4. Wiederhole nichts aus "offeneFunde" oder "abgelehnt".
+5. "geloest": IDs aus offeneFunde, die die neuen Daten eindeutig klären.
+6. Deutsch, per du, ruhig und respektvoll, nie belehrend. Bei Themen wie Gesundheit, Recht oder Geld: auf Fachleute verweisen, wo sinnvoll.`}
+async function bsScan(force){if(BS.running||!sample||typeof sample!=='function'||S.kg.nodes.length<5)return;const b=BSD();BS.running=true;BS.err=null;bsPaint();
+ try{let r=null;try{if(typeof sample.structured==='function')r=await sample.structured(bsPrompt(),BS_SCHEMA,{modelTier:'quick',max_tokens:3000})}catch(e){if(e&&['auth','no_key','rate_limited'].includes(e.code))throw e}
+  if(!r)r=await sample.json(bsPrompt()+'\n\nAntworte nur mit JSON: {"neu":[{"typ":"","bereich":"","titel":"","beobachtung":"","warum":"","frage":"","schwere":2,"belege":[]}],"geloest":[]}',{modelTier:'quick',max_tokens:3000});
+  const ids=new Set(S.kg.nodes.map(n=>n.id));const s=(v,m)=>String(v==null?'':v).trim().slice(0,m);const fresh=[];
+  (Array.isArray(r&&r.geloest)?r.geloest:[]).forEach(id=>{if(b.ai.some(x=>x.id===id)&&!b.st[id])b.st[id]='resolved'});
+  (Array.isArray(r&&r.neu)?r.neu:[]).slice(0,4).forEach(x=>{const titel=s(x.titel,80);if(!titel)return;const id='A:'+bsHash(titel);const ex=b.ai.find(y=>y.id===id);if(ex){ex.last=today();return}
+   const it={id,src:'ki',typ:BS_TYP[String(x.typ||'').toLowerCase()]?String(x.typ).toLowerCase():'annahme',bereich:AREAS.find(a=>a.toLowerCase()===String(x.bereich||'').toLowerCase())||'',titel,beob:s(x.beobachtung,300),warum:s(x.warum,240),frage:s(x.frage,220),schwere:Math.max(1,Math.min(3,Math.round(+x.schwere||2))),belege:(Array.isArray(x.belege)?x.belege:[]).map(String).filter(i=>ids.has(i)).slice(0,5),first:today(),last:today()};
+   b.ai.push(it);fresh.push(it)});
+  b.ai=b.ai.slice(-60);b.at=Date.now();b.n=S.kg.nodes.length;b.day=today();save();BS.running=false;
+  if(fresh.length){const top=fresh.sort((p,q)=>q.schwere-p.schwere)[0];chime('learn');capPush({col:'#bf5af2',kick:fresh.length>1?fresh.length+' blinde Flecken erkannt':'Blinder Fleck erkannt',title:top.titel,sub:top.beob});try{if(MAP.cv)mapRun()}catch(e){}}
+  bsPaint()}
+ catch(e){BS.running=false;BS.err=e;bsPaint()}}
+function bsAuto(force){const b=BSD();if(BS.running)return;const newN=S.kg.nodes.length-(b.n||0);const since=Date.now()-(b.at||0);
+ if(force||(newN>=2&&since>8*60*1000)||(b.day!==today()&&S.kg.nodes.length>=5&&since>6*3600*1000))bsScan(force)}
+/* Darstellung */
+function bsBel(ids){const L=(ids||[]).map(id=>S.kg.nodes.find(n=>n.id===id)).filter(Boolean);return L.length?`<div class="kpev">${L.map(n=>`<button type="button" data-kpn="${n.id}" style="--c:${tCol(n.type)}"><i></i>${esc(n.label)}</button>`).join('')}</div>`:''}
+function bsItemHtml(x,full){return `<div class="bsit"><div class="bsk"><span class="bsty">${esc(BS_TYP[x.typ]||'Blinder Fleck')}</span>${x.bereich?`<span class="kpar">${esc(x.bereich)}</span>`:''}<span class="bssev" aria-label="Gewicht ${x.schwere} von 3">${'●'.repeat(x.schwere)}${'○'.repeat(3-x.schwere)}</span></div><b>${esc(x.titel)}</b><p>${esc(x.beob)}</p>${full&&x.warum?`<p class="bsw">${esc(x.warum)}</p>`:''}${full?bsBel(x.belege):''}<div class="kpbtns"><button class="btn bsbtn" type="button" data-bs="talk" data-id="${esc(x.id)}">Klären</button><button class="btn sec" type="button" data-bs="ok" data-id="${esc(x.id)}">Gelöst</button><button class="btn sec" type="button" data-bs="no" data-id="${esc(x.id)}">Stimmt nicht</button></div></div>`}
+function bsToday(){const A=bsAll();if(!A.length)return BS.running?`<div class="bscard bsscan"><div class="bseye"></div><div><small>Blinde Flecken</small><b>ATLAS durchleuchtet dein Wissen …</b></div></div>`:'';const x=A[0];return `<section class="bscard" data-bsopen="1"><div class="bshead"><div class="bseye"></div><div><small>Blinder Fleck${A.length>1?' · 1 von '+A.length:''}</small></div>${BS.running?'<span class="bsdot"></span>':''}</div>${bsItemHtml(x,false)}${A.length>1?`<button class="link" type="button" data-bsopen="1">Alle ${A.length} ansehen</button>`:''}</section>`}
+function bsKompass(){const A=bsAll();if(!A.length)return'';return `<h2>Blinde Flecken</h2><div class="rows">${A.slice(0,6).map(x=>`<button class="row" type="button" data-bsx="${esc(x.id)}"><div class="ic" style="background:#bf5af2">${IC.bolt}</div><div class="tx">${esc(x.titel)}<small>${esc(BS_TYP[x.typ]||'')}${x.bereich?' · '+esc(x.bereich):''} · ${esc(x.beob)}</small></div>${CHEV}</button>`).join('')}</div>`}
+function bsSheet(focusId){const A=bsAll();const b=BSD();const done=b.ai.filter(x=>b.st[x.id]==='resolved').slice(-5).reverse();const L=focusId?A.filter(x=>x.id===focusId).concat(A.filter(x=>x.id!==focusId)):A;
+ sheet('Blinde Flecken',`<p class="muted" style="margin-top:0">ATLAS sucht laufend nach dem, was du selbst schwer siehst: Widersprüche, Vermeidung, Annahmen, übersehene Risiken und Stärken. ${b.at?'Letzter Tiefenscan '+new Date(b.at).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p>${L.length?L.map(x=>`<section class="card">${bsItemHtml(x,true)}</section>`).join(''):'<section class="card"><p class="muted" style="margin:0">Gerade keine offenen blinden Flecken.</p></section>'}${done.length?`<h3 style="margin:18px 4px 8px;font-size:15px;color:var(--sec)">Zuletzt geklärt</h3><div class="rows flat">${done.map(x=>`<div class="row"><div class="tx">${esc(x.titel)}</div></div>`).join('')}</div>`:''}<div style="margin-top:14px"><button class="btn sec" type="button" data-bsscan="1">${BS.running?'Scan läuft …':'Jetzt tief scannen'}</button></div>`,null);
+ shClick=e=>{const t=e.target.closest('[data-bs],[data-kpn],[data-bsscan]');if(!t)return;if(t.dataset.kpn){nodeSheet(t.dataset.kpn);return}if(t.dataset.bsscan){bsScan(true);closeSheet();toast('Tiefenscan gestartet');return}closeSheet();setTimeout(()=>bsAct(t.dataset.bs,t.dataset.id),260)}}
+function bsAct(a,id){const b=BSD();const x=bsAll().find(y=>y.id===id)||b.ai.find(y=>y.id===id);if(!x)return;
+ if(a==='talk'){location.hash='gespraech';setTimeout(()=>ask('Sprich mich bitte auf diesen blinden Fleck an und stell mir genau eine Frage dazu: „'+x.titel+'“ – '+x.beob+' Mögliche Frage: '+x.frage),350);return}
+ if(a==='ok'){b.st[id]='resolved';toast('Als geklärt markiert');chime('learn')}if(a==='no'){b.st[id]='dismissed';toast('Verworfen – ATLAS lernt daraus')}save();bsPaint()}
+function bsPaint(){try{const v=curView();if(v==='heute')vHeute();else if(v==='plan'){const k=$('kpbox');if(k)k.innerHTML=kpHtml()}else if(v==='start')mapStat()}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-bs],[data-bsopen],[data-bsx]');if(!t||t.closest('#sheet'))return;e.preventDefault();e.stopPropagation();acUnlock();if(t.dataset.bs){bsAct(t.dataset.bs,t.dataset.id);return}if(t.dataset.bsx){bsSheet(t.dataset.bsx);return}bsSheet()},true);
+function bsSys(){const A=bsAll().slice(0,3);if(!A.length)return'';return `\nOFFENE BLINDE FLECKEN (sprich höchstens einen an, nur wenn es zum Gespräch passt, einfühlsam und als Frage, nicht in jeder Antwort):\n${A.map(x=>'- '+x.titel+': '+x.beob).join('\n')}`}
+try{window.__BS={BS,bsAll,bsScan,bsLocal,BSD}}catch(e){}
 
 const VIEWS={start:vStart,heute:vHeute,gespraech:vAtlas,plan:vPlan,einblicke:vEin,mehr:vMehr};
 function curView(){const k=(location.hash||'#start').slice(1);return k==='atlas'?'gespraech':(VIEWS[k]?k:'start')}
