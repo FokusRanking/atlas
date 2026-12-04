@@ -453,6 +453,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
 #kpplan .seg{margin-top:4px}
 .kpsheet .kpstep{box-shadow:none;background:transparent;padding:4px 4px 0 14px}
 .kptr{margin-top:8px;font-size:12.5px;color:var(--sec)}.kptr summary{cursor:pointer}.kptr div{margin-top:4px;overflow-wrap:anywhere}
+.kpkurs{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:-2px 0 10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);color:rgba(235,235,245,.85);font-size:14px;line-height:1.35;text-decoration:none}
+.kpkurs>span{flex:1;min-width:0}.kpkurs .mtpill{margin-right:6px;display:inline-block}.kpkurs .chev{opacity:.5}
 /* ---- Blinde Flecken ---- */
 .bscard{border-radius:22px;padding:14px 16px 12px;margin-bottom:14px;color:#fff;background:radial-gradient(110% 120% at 100% 0%,rgba(191,90,242,.32),transparent 60%),linear-gradient(160deg,#1b1330,#0a0716);box-shadow:0 14px 30px -20px rgba(191,90,242,.7),inset 0 0 0 .5px rgba(255,255,255,.1);cursor:pointer}
 .bshead{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bshead>div:nth-child(2){flex:1}
@@ -516,6 +518,51 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
 .rvsum.fresh>*{animation:kpin .5s cubic-bezier(.2,1,.3,1) both}.rvsum.fresh>*:nth-child(2){animation-delay:.08s}.rvsum.fresh>*:nth-child(3){animation-delay:.16s}.rvsum.fresh>*:nth-child(n+4){animation-delay:.24s}
 @media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 html.sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
+
+/* ---- Fortschritts-Kern ---- */
+.mtcock{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 16px;margin-bottom:14px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,rgba(100,210,255,.22),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(255,190,60,.18),transparent 60%),linear-gradient(160deg,#121a33,#06081a);box-shadow:0 18px 40px -22px rgba(100,210,255,.5),inset 0 0 0 .5px rgba(255,255,255,.12)}
+.mtcock.empty{display:flex;gap:14px;align-items:flex-start}.mtcock.empty small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffd60a}.mtcock.empty b{display:block;font-size:20px;line-height:25px;margin:4px 0 6px}.mtcock.empty p{margin:0 0 12px;font-size:15px;line-height:1.4;color:rgba(235,235,245,.78)}.mtcock.empty .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 18px;text-decoration:none}
+.mtch1{display:flex;align-items:center;gap:10px}.mtch1>div:nth-child(2){flex:1;min-width:0}.mtch1 small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffd60a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtnst{display:block;font-size:16px;line-height:21px;margin-top:2px}
+.mtpill{flex:none;font-size:12px;font-weight:700;border-radius:10px;padding:4px 9px;white-space:nowrap;background:rgba(142,142,147,.22);color:var(--sec)}
+.mtcock .mtpill{color:rgba(235,235,245,.85)}
+.mtpill.s-reached,.mtpill.s-ahead,.mtpill.s-on{background:rgba(48,209,88,.2);color:#30d158}
+.mtpill.s-behind,.mtpill.s-slow{background:rgba(255,159,10,.2);color:#ff9f0a}.mtpill.s-away{background:rgba(255,69,58,.2);color:#ff453a}
+.mtbig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.mtbig b{font-size:38px;line-height:42px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}.mtbig span{font-size:15px;color:rgba(235,235,245,.66)}
+.mtbar{height:8px;border-radius:4px;background:rgba(127,127,127,.22);overflow:hidden;margin:4px 0 10px}.mtbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#64d2ff,#ffd60a);transition:width .8s cubic-bezier(.2,1,.3,1)}
+.mtfig{margin:6px -4px 4px}.mtch{display:block;width:100%;height:auto;overflow:visible;color:inherit}
+.mtch .g{stroke:currentColor;stroke-opacity:.12;stroke-width:1}.mtch .ax{fill:currentColor;fill-opacity:.55;font-size:10.5px;font-family:inherit}
+.mtch .tg{stroke:#ffb300;stroke-width:1.4;stroke-dasharray:5 4}.mtch .tgl{fill:#ffb300;font-size:10.5px;font-weight:700}
+.mtch .so{stroke:currentColor;stroke-opacity:.35;stroke-width:1.3;stroke-dasharray:2 4}.mtch .du{stroke:#ffb300;stroke-opacity:.35;stroke-width:1}
+.mtch .pr{stroke:var(--mtc);stroke-width:2;stroke-dasharray:6 5;stroke-linecap:round;opacity:.85}
+.mtch .ln{fill:none;stroke:var(--mtc);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.mtch .pt{fill:var(--mtc)}.mtch .pl{fill:#fff;stroke:var(--mtc);stroke-width:3}.mtch .td{stroke:currentColor;stroke-opacity:.3;stroke-width:1}
+.mtst{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.mtst>div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 11px;min-width:0}
+.mtst small{display:block;font-size:11px;color:rgba(235,235,245,.6);text-transform:uppercase;letter-spacing:.04em}.mtst b{font-size:15px;font-variant-numeric:tabular-nums}
+.mtst.light>div{background:var(--fill)}.mtst.light small{color:var(--sec)}
+.mtln{margin:8px 0 0;font-size:14px;line-height:1.4;color:rgba(235,235,245,.75)}.mtln2{margin:8px 0 4px;font-size:14px}
+.mtscore .ch{margin-bottom:6px}
+.mtsc{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;padding:11px 0;border-top:.5px solid var(--sep)}
+.mtsc:first-of-type{border-top:0}
+.mtscl b{display:block;font-size:16px}.mtscl small,.mtscv small{display:block;font-size:13px;color:var(--sec)}
+.mtscv{text-align:right}.mtscv b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.mtsc.ok .mtscv b{color:var(--green)}.mtsc.no .mtscv b{color:var(--orange)}.mtsc.soon{opacity:.55}
+.mtdots{grid-column:1/-1;display:flex;gap:5px;margin-top:8px}.mtdots i,.mtlg i{width:100%;max-width:30px;height:6px;border-radius:3px;background:var(--fill)}
+.mtdots i.ok,.mtlg i.ok{background:var(--green)}.mtdots i.no,.mtlg i.no{background:color-mix(in srgb,var(--orange) 70%,transparent)}
+.mtsc p{grid-column:1/-1;margin:6px 0 0;font-size:13px;color:var(--sec)}
+.mtlg{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:12px;color:var(--sec)}.mtlg i{display:inline-block;width:14px;height:6px;margin-left:6px}.mtlg i:first-child{margin-left:0}
+.mth2{display:flex;align-items:baseline;justify-content:space-between}.mth2 .link{font-size:16px}
+.mtrows .row{gap:10px}.mtrows .tx{min-width:0}
+.mtsp{width:72px;height:26px;flex:none}.mtsp polyline{fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.mtsp circle{fill:var(--blue)}
+.mttoday{display:block;text-decoration:none;color:inherit;--mtc:var(--blue)}.mtth{display:flex;align-items:center;justify-content:space-between;gap:8px}.mtth small{font-size:13px;font-weight:600;color:#ffb300;text-transform:uppercase;letter-spacing:.05em}
+.mttoday>b{display:block;font-size:26px;letter-spacing:-.4px;margin:6px 0 6px;font-variant-numeric:tabular-nums}.mttoday>b span{font-size:15px;font-weight:500;color:var(--sec)}.mttoday p{margin:0;font-size:14px;color:var(--sec)}
+.mtdet .mtdh{display:flex;gap:8px;align-items:center;margin-bottom:4px}.mtnsb{font-size:12px;font-weight:700;color:#1a1300;background:#ffd60a;border-radius:10px;padding:4px 9px}
+.mth3{font-size:17px;margin:16px 0 6px}.mtpts{display:flex;flex-direction:column}
+.mtp{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:.5px solid var(--sep)}.mtp>div{flex:1;min-width:0}.mtp b{display:block;font-variant-numeric:tabular-nums}.mtp small{display:block;font-size:13px;color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtx{flex:none;min-width:32px;height:32px;border-radius:16px;background:var(--fill);color:var(--sec);font-size:18px;padding:0 10px}.mtx.arm{background:var(--red);color:#fff;font-size:14px;font-weight:600}
+.mtchk{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:16px}.mtchk input{width:22px;height:22px;accent-color:#ffb300}
+.btn.mtdel{color:var(--red)}.btn.mtdel.arm{background:var(--red);color:#fff}
+.mtmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 -6px}.mtmeta span{font-size:13px;font-weight:600;color:rgba(235,235,245,.6);text-transform:uppercase;letter-spacing:.05em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -532,7 +579,7 @@ html.sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
 <a href="#heute" data-t="heute"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="4.6"/><path d="M13 2.8v2.6M13 20.6v2.6M2.8 13h2.6M20.6 13h2.6M5.8 5.8l1.8 1.8M18.4 18.4l1.8 1.8M5.8 20.2l1.8-1.8M18.4 7.6l1.8-1.8"/></svg>Heute</a>
 <a href="#gespraech" data-t="gespraech"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 12.5c0-4.4 4-8 9-8s9 3.6 9 8-4 8-9 8c-1.3 0-2.5-.2-3.6-.6L5 21.5l1.2-4.2C4.8 16 4 14.3 4 12.5z"/></svg>Gespräch</a>
 <a href="#plan" data-t="plan"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="9.6"/><path d="M16.8 9.2l-2.2 5.4-5.4 2.2 2.2-5.4z" fill="currentColor" stroke-width="1.2"/></svg>Kompass</a>
-<a href="#einblicke" data-t="einblicke"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21.5h20M6 18v-5M11 18V8M16 18v-7M21 18V4"/></svg>Einblicke</a>
+<a href="#einblicke" data-t="einblicke"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19.5l6-6.5 4.5 4 8.5-9.5"/><path d="M16.5 7.5h6v6"/></svg>Fortschritt</a>
 </nav></div>
 <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas><div class="cap" id="cap" role="status" aria-live="polite" hidden></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -626,7 +673,7 @@ function vHeute(){const t=today(),c=checkOn(t),cp=capacity(),cs=consistency(),e7
 const back=S.lastSeen&&diffD(t,S.lastSeen)>=3&&!S.pause.on;
 const goals=S.week.goals.filter(g=>g.t);const open=goals.filter(g=>!g.d);
 let h=`<div class="lt" style="position:relative;padding-right:52px"><div class="d">${esc(dateLine())}</div><h1>${esc(greet())}${S.name?', '+esc(S.name):''}</h1><a class="mav" href="#mehr" aria-label="Mehr" style="position:absolute;right:4px;top:22px">${esc((S.name||'Du').charAt(0).toUpperCase())}</a></div>`;
-h+=rtHero();if(!CP().res)h+=kpToday();h+=bsToday();h+=rtBackup();setTimeout(kpAuto,1500);setTimeout(()=>bsAuto(false),2500);setTimeout(rtAuto,700);
+h+=rtHero();h+=mtToday();if(!CP().res)h+=kpToday();h+=bsToday();h+=rtBackup();setTimeout(kpAuto,1500);setTimeout(()=>bsAuto(false),2500);setTimeout(rtAuto,700);
 if(safety())h+=`<div class="banner red">${IC.life.replace('<svg','<svg width="26" height="26" style="color:var(--red);flex:none"')}<div><b>Die letzten Tage waren schwer.</b><p>Du musst das nicht allein tragen. TelefonSeelsorge, kostenfrei und rund um die Uhr: 0800 111 0 111, 0800 111 0 222 oder 116 123. Im Notfall: 112.</p></div></div>`;
 if(S.pause.on)h+=`<div class="banner orange">${IC.pause.replace('<svg','<svg width="24" height="24" style="color:var(--orange);flex:none"')}<div><b>Pausenmodus seit ${esc(new Date(S.pause.from+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'}))}</b><p>Deine Konstanz läuft nicht weiter. Erhol dich gut.</p><button class="link" data-act="unpause">Pause beenden</button></div></div>`;
 else if(back)h+=`<div class="banner blue">${IC.flag.replace('<svg','<svg width="24" height="24" style="color:var(--blue);flex:none"')}<div><b>Willkommen zurück.</b><p>${diffD(t,S.lastSeen)} Tage Pause sind kein Scheitern. Heute ist ein neuer Start – ein Check-in reicht.</p></div></div>`;
@@ -675,7 +722,7 @@ function goalSheet(g){const n=!g;g=g||{id:uid(),t:'',wenn:'',dann:'',when:'',d:f
 if(!n)$('gdel').addEventListener('click',()=>{S.week.goals=S.week.goals.filter(x=>x.id!==g.id);save();closeSheet();renderAll()})}
 
 /* ---------------- EINBLICKE ---------------- */
-function vEin(){const P=patterns();let h=`<div class="lt"><div class="d">Aus deinen eigenen Daten</div><h1>Einblicke</h1></div>`;
+function einblickeOld(){const P=patterns();let h='';
 h+=`<section class="card"><div class="ch"><div class="kick" style="color:var(--blue)">${IC.life}Lebensrad</div><small id="radavg"></small></div><div class="fig rad"><svg id="radsvg" role="img" aria-label="Lebensrad"></svg></div><p class="muted" style="margin:4px 0 8px;font-size:13px">Blau: heute${S.snaps.length?' · Grau: '+esc(new Date(S.snaps[S.snaps.length-1].d+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})):''}</p><button class="btn sec" data-act="scores">Werte aktualisieren</button></section>`;
 {const N=S.kg.nodes;const ac=AREAS.map(a=>[a,N.filter(n=>n.area===a).length]);const mx=Math.max(1,...ac.map(x=>x[1]));h+=`<section class="card"><div class="ch"><div class="kick" style="color:var(--indigo)">${IC.ring}Was ATLAS über dich weiß</div><small>${N.length} Erkenntnisse</small></div>${N.length?`<div class="bars">${ac.map(([a,c])=>`<div class="br" style="grid-template-columns:96px minmax(0,1fr) 30px"><span>${a}</span><div class="tr"><i style="width:${c/mx*100}%;background:var(--indigo)"></i></div><span class="num">${c}</span></div>`).join('')}</div>`:'<p class="muted" style="margin:0 0 4px">Noch nichts. Sprich mit ATLAS – jede Erkenntnis landet in deinem Wissensnetz.</p>'}<div style="margin-top:12px"><button class="btn sec" data-act="kg">Wissensnetz öffnen</button></div></section>`}
 h+=`<section class="card"><div class="ch"><div class="kick" style="color:var(--pink)">${IC.bolt}Energie, 30 Tage</div><small>${S.checks.length} Check-ins</small></div>${S.checks.length>=2?'<div class="fig"><svg id="esvg" role="img" aria-label="Energieverlauf"></svg></div>':'<p class="muted">Ab zwei Check-ins siehst du hier deinen Verlauf.</p>'}</section>`;
@@ -683,7 +730,7 @@ const wd=[0,0,0,0,0,0,0].map(()=>[]);S.checks.forEach(c=>{const k=(new Date(c.d+
 if(S.checks.length>=7)h+=`<section class="card"><div class="ch"><div class="kick" style="color:var(--indigo)">${IC.cal}Wochentage</div><small>Ø Energie</small></div><div class="bars">${['Mo','Di','Mi','Do','Fr','Sa','So'].map((l,i)=>{const a=wd[i].length?wd[i].reduce((x,y)=>x+y,0)/wd[i].length:0;return `<div class="br"><span>${l}</span><div class="tr"><i style="width:${a*10}%;background:var(--indigo)"></i></div><span class="num">${a?fmt(a):'–'}</span></div>`}).join('')}</div></section>`;
 h+=`<h2>Muster</h2><section class="card">${P.need?`<p style="margin:0">Noch <b>${P.need}</b> Check-ins bis zu deinen ersten Mustern. ATLAS rechnet sie nur aus deinen Daten, nicht aus Durchschnittswerten.</p>`:P.list.map(x=>`<div class="ins"><span class="dot" style="background:${x.c}"></span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`).join('')}</section>`;
 h+=`<h2>Experimente</h2><div class="rows">${S.exps.map(x=>{const r=expResult(x);return `<button class="row" data-act="exp" data-id="${x.id}"><div class="ic" style="background:var(--teal)">${IC.flask}</div><div class="tx">${esc(x.h)}<small>${esc(r.status)}</small></div>${CHEV}</button>`}).join('')}<button class="row" data-act="newexp"><div class="ic" style="background:var(--blue)"><svg viewBox="0 0 20 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></div><div class="tx" style="color:var(--blue)">Neues Experiment<small style="color:var(--sec)">Teste eine Idee 14 Tage lang an dir selbst.</small></div></button></div>`;
-$('v-einblicke').innerHTML=h;drawRad();drawE()}
+return h}
 function expResult(x){const t=today();const end=addD(x.start,x.days);const dur=S.checks.filter(c=>c.d>=x.start&&c.d<end).map(c=>+c.e),pre=S.checks.filter(c=>c.d<x.start&&c.d>=addD(x.start,-14)).map(c=>+c.e);const m=a=>a.length?a.reduce((p,q)=>p+q,0)/a.length:null;const a=m(dur),b=m(pre);const left=diffD(end,t);
 if(left>0)return{status:'Läuft · noch '+left+' Tage · '+dur.length+' Messungen',a,b,dur,pre};if(dur.length<5||pre.length<5)return{status:'Beendet · zu wenige Messungen für ein Urteil',a,b,dur,pre};const d=a-b;return{status:'Beendet · Energie '+(d>=0?'+':'')+fmt(d)+' gegenüber vorher'+(Math.abs(d)>=0.8?' · deutlicher Hinweis':' · kein klarer Effekt'),a,b,dur,pre}}
 function drawRad(){const s=$('radsvg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const c=W/2,cy=H/2,R=Math.min(W,H)/2-36,n=AREAS.length;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+Math.cos(a)*R*v/10,cy+Math.sin(a)*R*v/10]};let h='';
@@ -911,7 +958,7 @@ if(e.k!=='confirm'&&(!batch||c.btn))capPush(c)}),250)},delay+i*gap));
 setTimeout(()=>{orbMode('');if(mood&&!checkOn(today()))capPush({col:'#ff375f',kick:'Check-in erkannt',title:'Energie heute: '+mood+'/10',sub:'Aus deiner Nachricht abgeleitet.',btn:'Als Check-in speichern',act:()=>{S.checks=S.checks.filter(c=>c.d!==today()).concat({d:today(),e:mood,o:'',b:'',od:null}).sort((a,b)=>a.d<b.d?-1:1);save()}});persistChat()},delay+ev.length*gap+1600)}
 
 /* ---- Fragen & Antworten ---- */
-function sys(){return sysBase()+kpSys()+bsSys()}
+function sys(){return sysBase()+kpSys()+bsSys()+mtSys()}
 function sysBase(){const cp=capacity(),P=patterns();const st={name:S.name,heute:today(),lebensrad:S.scores,vision:S.vision,jahresziele:S.year.filter(Boolean),quartal:S.quarter,woche:S.week.goals.map(g=>({t:g.t,wenn:g.wenn,dann:g.dann,erledigt:g.d})),kapazitaet:cp,letzteChecks:S.checks.slice(-7),muster:P.list.map(x=>x.t),offeneEntscheidungen:S.decs.filter(d=>d.out==null).map(d=>({t:d.t,p:d.p,pruefen:d.rev})),pause:S.pause.on,kapital:S.fin.cap};
 const kn=kgTop(45).map(n=>'['+tName(n.type)+'|'+n.area+'] '+n.fact+(n.due?' (bis '+n.due+')':'')).join('\n');
 return `Du bist ATLAS, das persönliche Life OS des Nutzers: Stabschef, Coach und Red Team. Deutsch, per du, ehrlich, konkret, warm, ohne Floskeln.
@@ -972,7 +1019,7 @@ if(!sample){hist.push({id:uid(),role:'user',content:text,show:text,an:'off'},{id
 busy=true;if(tts)try{tts.stop()}catch(e){}chime('tick');
 voiceTake();const m={id:uid(),role:'user',content:text,show:text,marks:[],learned:[],an:'run',step:STEPS[0]};const a={id:uid(),role:'assistant',content:'',think:true};hist.push(m,a);
 if($('stage'))$('stage').classList.add('small');if($('intro'))$('intro').hidden=true;if(curView()==='start'){showHchat()}else{appendMsg(m);appendMsg(a)}msgEl(m).firstChild.classList.add('scan');scrollEnd();orbMode('analyze');setSend(true);
-runAnalysis(m,1).then(ok=>{});
+runAnalysis(m,1).then(ok=>{});try{mtMaybe(text,'chat')}catch(e){}
 const deep=/wochenreview|entscheidung|woche planen|finanz|briefing/i.test(text);let msgs=hist.filter(h=>h!==a&&(h.content||h.show)).slice(-14).map(h=>({role:h.role,content:h.content}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();msgs[0]={role:'user',content:sys()+'\n\n---\n'+msgs[0].content};
 ctl=new AbortController();const w=msgEl(a);const bub=w&&w.firstChild;let first=true;
 try{const r=await sample(msgs,{signal:ctl.signal,cache:false,modelTier:deep?'default':'quick',tools:TOOLS,onText:({text,delta})=>{a.think=false;a.content=text;if(!bub)return;if(first){bub.textContent='';first=false;if(ORB.mode==='think')orbMode('')}const s=document.createElement('span');s.className='rv';s.textContent=delta;bub.appendChild(s);if(bub.childNodes.length>60){bub.textContent=a.content}scrollEnd()}});
@@ -1320,9 +1367,9 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <button class="row" data-act="exp"><div class="ic" style="background:var(--blue)">${IC.down}</div><div class="tx">Sicherung exportieren<small>${S.set.lastExport?'Letzte Sicherung: '+esc(new Date(S.set.lastExport+'T12:00').toLocaleDateString('de-DE')):'Noch keine Sicherung – empfohlen'}</small></div>${CHEV}</button>
 <button class="row" data-act="wipe"><div class="ic" style="background:var(--red)">${IC.trash}</div><div class="tx" style="color:var(--red)">Alle Daten löschen</div></button></div>
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
-<button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">5.2</span>${CHEV}</button>
+<button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">5.3</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 5.2.1 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 5.3.0 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
@@ -1395,7 +1442,7 @@ function kpInput(){const N=S.kg.nodes.slice().sort((a,b)=>(b.imp-a.imp)||String(
   verknuepfungen:S.kg.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).slice(0,140).map(l=>[l.a,l.b,l.rel||'']),
   lebensrad:S.scores,energie7Tage:e7.n?Math.round(e7.a*10)/10:null,kapazitaet:capacity(),checkins:S.checks.slice(-14).map(x=>({d:x.d,e:x.e,m:x.m,f:x.f})),
   plan:{vision:S.vision||'',jahresziele:S.year.filter(Boolean),quartal:S.quarter,woche:S.week.goals.filter(g=>g.t).map(g=>({t:g.t,erledigt:!!g.d})),entscheidungen:S.decs.filter(d=>d.out==null).map(d=>d.t)},
-  blindeFlecken:(typeof bsAll==='function'?bsAll().slice(0,5).map(x=>x.titel+': '+x.beob):[]),verlauf:c.hist.slice(-20).map(h=>({schritt:h.t,status:h.s==='done'?'erledigt':h.s==='skip'?'zurückgestellt':'in Woche übernommen',am:h.at}))}}
+  messgroessen:(typeof mtCtx==='function'?mtCtx():[]),blindeFlecken:(typeof bsAll==='function'?bsAll().slice(0,5).map(x=>x.titel+': '+x.beob):[]),verlauf:c.hist.slice(-20).map(h=>({schritt:h.t,status:h.s==='done'?'erledigt':h.s==='skip'?'zurückgestellt':'in Woche übernommen',am:h.at}))}}
 function kpPrompt(tool){const inp=kpInput();return `Du bist die Analyse-Engine des Kompass von ATLAS, einem persönlichen zweiten Gehirn. Aufgabe: Aus dem gesamten Wissen über den Nutzer ein präzises Lagebild erstellen und die nächsten Schritte im echten Leben ableiten, die sein Potenzial maximal entfalten und auf sein wichtigstes Ziel einzahlen.
 
 DATEN (JSON):
@@ -1410,6 +1457,7 @@ REGELN
 6. Bei Finanzen, Recht, Steuern oder Gesundheit: wo sinnvoll, empfiehl Fachleute statt eigener Detailberatung.
 7. Jede Aussage nennt in "belege" die IDs der Details, auf denen sie beruht (nur IDs aus den Daten). Ohne Beleg: leeres Array.
 8. Berücksichtige "blindeFlecken": greife die wichtigsten im Lagebild oder in den Schritten auf.
+8a. Messgröße des Nordsterns: eine Zahl, die er selbst wöchentlich ablesen kann; "ziel" als Zahl mit Einheit (z. B. "15.000 €"), "ist" nur, wenn der Stand aus den Daten belegt ist. Gibt es in "messgroessen" bereits eine Nordstern-Messgröße, übernimm deren Namen. Ihr "status" (vor/hinter Plan, nötiges Tempo) ist der wichtigste Fortschrittsbefund: Liegt er hinter Plan, richte Engpass und Schritte darauf aus, die Lücke zu schließen.
 9. Deutsch, per du, klar, ohne Floskeln. "warum" in seinen eigenen Worten, wo möglich.
 
 ${tool?'ANTWORT: Fülle alle Felder des vorgegebenen Schemas nach diesem Muster aus.\nMuster:':'ANTWORT: ausschließlich dieses JSON-Objekt:'}
@@ -1463,7 +1511,7 @@ async function kpRun(force){if(KP.running)return;if(!sample||typeof sample!=='fu
  if(!r)throw last||{code:'form'};
   const c=CP();const prevNs=c.res&&c.res.nordstern&&c.res.nordstern.titel;c.res=r;c.at=new Date().toISOString();c.day=today();c.n=S.kg.nodes.length;
   if(!c.ns||!c.ns.confirmed)c.ns={title:r.nordstern.titel,confirmed:false};
-  save();KP.running=false;clearInterval(KP.tm);kpRender(true);chime('learn');if(!prevNs)setTimeout(()=>{const el=document.querySelector('.kpns');if(el){const b=el.getBoundingClientRect();burst(b.left+48,b.top+52,'#ffd60a',40)}},450);
+  try{mtNsSync()}catch(e){}save();KP.running=false;clearInterval(KP.tm);kpRender(true);chime('learn');if(!prevNs)setTimeout(()=>{const el=document.querySelector('.kpns');if(el){const b=el.getBoundingClientRect();burst(b.left+48,b.top+52,'#ffd60a',40)}},450);
   try{if(MAP.cv)mapRun()}catch(e){}}
  catch(e){KP.running=false;clearInterval(KP.tm);KP.err=e;kpRender()}}
 function kpAuto(){if(KP.running||!sample)return;if(S.kg.nodes.length>=5&&kpStale())kpRun(false)}
@@ -1479,15 +1527,15 @@ function kpRunHtml(){return `<section class="kprun" aria-live="polite"><div clas
 function kpPaintRun(){const el=document.querySelector('.kprun ol');if(!el)return;el.querySelectorAll('li').forEach((li,i)=>li.className=i<KP.stage?'ok':i===KP.stage?'now':'')}
 function kpHtml(){const c=CP(),r=c.res,N=S.kg.nodes.length;let h='';
  if(KP.running)return kpRunHtml();
- if(KP.err)h+=`<div class="banner orange"><div><b>Analyse nicht abgeschlossen</b><p>${esc(kpErrText(KP.err))}</p>${KP.trail&&KP.trail.length?`<details class="kptr"><summary>Technische Details</summary><div>ATLAS 5.2.1</div>${KP.trail.map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}<button class="link" type="button" data-kpr="1">Erneut versuchen</button></div></div>`;
+ if(KP.err)h+=`<div class="banner orange"><div><b>Analyse nicht abgeschlossen</b><p>${esc(kpErrText(KP.err))}</p>${KP.trail&&KP.trail.length?`<details class="kptr"><summary>Technische Details</summary><div>ATLAS 5.3.0</div>${KP.trail.map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}<button class="link" type="button" data-kpr="1">Erneut versuchen</button></div></div>`;
  if(!r){if(N<5)return h+`<section class="kpempty"><div class="kpstar kpbig"></div><h3>Dein Kompass erwacht</h3><p>ATLAS kennt erst ${N} ${N===1?'Detail':'Details'} über dich. Ab 5 Details erkennt er dein wichtigstes Ziel und leitet deine nächsten Schritte ab.</p><button class="btn" type="button" data-kpchat="Was ist gerade das größte Ziel in meinem Leben, und warum? Frag mich gezielt danach.">Mit ATLAS darüber sprechen</button></section>`;
   return h+`<section class="kpempty"><div class="kpstar kpbig"></div><h3>Bereit für deinen Kompass</h3><p>ATLAS kennt ${N} Details und ${S.kg.links.length} Verknüpfungen. Er erkennt daraus dein wichtigstes Ziel, deinen größten Engpass und die Schritte mit der stärksten Wirkung.</p><button class="btn" type="button" data-kpr="1">Kompass berechnen</button><p class="foot" style="margin-top:10px">Etwa 20–40 Sekunden · ca. 0,04 $</p></section>`}
  const ns=r.nordstern,conf=c.ns&&c.ns.confirmed,title=conf?c.ns.title:ns.titel;
  const msD=r.meilensteine.filter(m=>c.ms[m.id]).length;const prog=r.meilensteine.length?msD/r.meilensteine.length:0;
  h+=`<section class="kpns"><div class="kpnsh"><div class="kpstar"></div><div><div class="kpkick">Dein Nordstern</div><div class="kpbadge">${conf?'Von dir bestätigt':'Vorschlag · '+Math.round(ns.sicherheit*100)+' % sicher'}</div></div><svg class="kpring" viewBox="0 0 44 44" aria-label="Meilensteine ${msD} von ${r.meilensteine.length}"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#ffd60a" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(prog*113.1).toFixed(1)} 113.1" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${msD}/${r.meilensteine.length}</text></svg></div>
  <h2 class="kpnst">${esc(title)}</h2>${!conf||title===ns.titel?`<p class="kpnsw">${esc(ns.warum)}</p>`:''}
- ${ns.metrik&&ns.metrik.name?`<div class="kpmet"><div><small>Messgröße</small><b>${esc(ns.metrik.name)}</b></div>${ns.metrik.ist?`<div><small>Jetzt</small><b>${esc(ns.metrik.ist)}</b></div>`:''}${ns.metrik.ziel?`<div><small>Ziel</small><b>${esc(ns.metrik.ziel)}</b></div>`:''}${ns.frist?`<div><small>Bis</small><b>${esc(new Date(ns.frist+'T12:00').toLocaleDateString('de-DE',{month:'short',year:'numeric'}))}</b></div>`:''}</div>`:''}
- ${kpChips(ns.belege)}<div class="kpbtns">${conf?`<button class="btn sec dark" type="button" data-kpns="edit">Nordstern ändern</button>`:`<button class="btn gold" type="button" data-kpns="ok">Stimmt</button><button class="btn sec dark" type="button" data-kpns="edit">Ändern</button>`}</div></section>`;
+ ${ns.metrik&&ns.metrik.name?`<div class="kpmet"><div><small>Messgröße</small><b>${esc(ns.metrik.name)}</b></div>${(typeof mtNs==='function'&&mtNs()&&mtNs().points.length)||ns.metrik.ist?`<div><small>Jetzt</small><b>${esc(kpIst(ns))}</b></div>`:''}${ns.metrik.ziel?`<div><small>Ziel</small><b>${esc(ns.metrik.ziel)}</b></div>`:''}${ns.frist?`<div><small>Bis</small><b>${esc(new Date(ns.frist+'T12:00').toLocaleDateString('de-DE',{month:'short',year:'numeric'}))}</b></div>`:''}</div>`:''}
+ ${kpKurs()}${kpChips(ns.belege)}<div class="kpbtns">${conf?`<button class="btn sec dark" type="button" data-kpns="edit">Nordstern ändern</button>`:`<button class="btn gold" type="button" data-kpns="ok">Stimmt</button><button class="btn sec dark" type="button" data-kpns="edit">Ändern</button>`}</div></section>`;
  if(conf&&ns.wechsel&&r.alternativen[0])h+=`<div class="banner blue"><div><b>ATLAS sieht einen neuen Schwerpunkt</b><p>${esc(r.alternativen[0].titel)} – ${esc(r.alternativen[0].warum)}</p><button class="link" type="button" data-kpalt="0">Als Nordstern übernehmen</button></div></div>`;
  const open=kpOpen(),nx=open[0];
  h+=`<h2>Dein nächster Schritt</h2>`;h+=nx?kpStepCard(nx,true):`<section class="card"><p class="muted" style="margin:0">Alle Schritte bearbeitet. Stark! Berechne den Kompass neu, um die nächsten zu bekommen.</p><div style="margin-top:12px"><button class="btn" type="button" data-kpr="1">Neu berechnen</button></div></section>`;
@@ -1532,6 +1580,10 @@ function kpSys(){const c=CP(),r=c.res;if(!r)return'';const nx=kpOpen().slice(0,3
 function kpToday(){const c=CP(),r=c.res;if(!r){if(S.kg.nodes.length>=5)return `<a class="kptoday" href="#plan"><div class="kpstar sm"></div><div><small>Kompass</small><b>Finde deinen Nordstern</b><span>ATLAS kennt genug über dich, um deine nächsten Schritte abzuleiten.</span></div>${CHEV}</a>`;return''}
  const x=kpNext();return `<a class="kptoday" href="#plan"><div class="kpstar sm"></div><div><small>${esc((c.ns&&c.ns.title)||r.nordstern.titel)}</small><b>${x?esc(x.titel):'Alle Schritte erledigt'}</b><span>${x?esc(x.einstieg?'Start: '+x.einstieg:x.warum):'Zeit für eine Neuberechnung.'}</span></div>${CHEV}</a>`}
 try{window.__KP={KP,kpRender,CP,kpRun}}catch(e){}
+
+/* Fortschritts-Kern im Nordstern */
+function kpIst(ns){try{const m=mtNs();if(m){const f=mtForecast(m);if(f.last)return mtFmt(f.last.v,m.unit)}}catch(e){}return ns.metrik.ist||''}
+function kpKurs(){try{const m=mtNsSync();if(!m)return'';const f=mtForecast(m);if(f.status==='empty')return `<button class="kpkurs" type="button" data-mt="val" data-id="${m.id}"><span>Aktuellen Stand eintragen</span>${CHEV}</button>`;return `<a class="kpkurs" href="#einblicke"><span>${mtPill(f)}${esc(mtLine(m,f))}</span>${CHEV}</a>`}catch(e){return''}}
 
 
 /* ================= BLINDE FLECKEN: dauerhaft, so früh wie möglich ================= */
@@ -1625,7 +1677,7 @@ async function aiStruct(prompt,schema,o){o=o||{};const tier=o.tier||'quick',mt=o
 
 /* ================= TAGES-KREISLAUF: Morgenbriefing · Tagesfokus · Abendreview · Nachfrage ================= */
 const RT={brief:false,rev:false,speaking:false,rec:null,recOn:false,base:'',revRes:null};
-function RTD(){if(!S.rit||typeof S.rit!=='object')S.rit={};const r=S.rit;r.rev=r.rev||{};r.obst=r.obst||[];r.ask=r.ask||{};r.fhist=r.fhist||{};return r}
+function RTD(){if(!S.rit||typeof S.rit!=='object')S.rit={};const r=S.rit;r.rev=r.rev||{};r.obst=r.obst||[];r.ask=r.ask||{};r.fhist=r.fhist||{};r.fdh=r.fdh||{};r.bdays=r.bdays||{};return r}
 function rtRemember(f){if(!f||!f.titel)return;const r=RTD(),t=today();const o=r.fhist[t];if(o&&o.titel===f.titel)return;r.fhist[t]={titel:f.titel,schritt_id:f.schritt_id||''};const k=Object.keys(r.fhist).sort();while(k.length>40)delete r.fhist[k.shift()];save()}
 function rtPhase(){if(window.__RTPHASE)return window.__RTPHASE;const h=new Date().getHours();return h<11?'morgen':h>=17?'abend':'tag'}
 const RT_WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1638,15 +1690,16 @@ function rtCtx(){const c=CP(),r=RTD(),t=today(),y=addD(t,-1);const steps=typeof 
  const nd=nextDeadline();const e7=avgE(7),e0=avgE(7,7);
  return{name:S.name||'',heute:t,wochentag:RT_WD[new Date().getDay()],nordstern:(c.ns&&c.ns.title)||(c.res&&c.res.nordstern.titel)||null,engpass:c.res?c.res.lage.engpass.t:null,kompassSchritte:steps,wochenziele:S.week.goals.filter(g=>g.t&&!g.d).map(g=>({t:g.t,wenn:g.wenn,dann:g.dann})),
   geplantVonGesternAbend:r.tmr&&r.tmr.d===t?r.tmr.step:null,gestern:r.rev[y]?{erledigt:r.rev[y].res&&r.rev[y].res.done,offen:r.rev[y].res&&r.rev[y].res.open,highlight:r.rev[y].res&&r.rev[y].res.highlight}:null,
-  hindernisse:r.obst.slice(-8),blindeFlecken:typeof bsAll==='function'?bsAll().slice(0,3).map(x=>x.titel+': '+x.beob):[],energie7:e7.n?Math.round(e7.a*10)/10:null,energieVorwoche:e0.n?Math.round(e0.a*10)/10:null,checkins:S.checks.slice(-7).map(x=>({d:x.d,e:x.e})),naechsteFrist:nd?{d:nd.d,was:nd.l,inTagen:diffD(nd.d,t)}:null}}
+  hindernisse:r.obst.slice(-8),blindeFlecken:typeof bsAll==='function'?bsAll().slice(0,3).map(x=>x.titel+': '+x.beob):[],energie7:e7.n?Math.round(e7.a*10)/10:null,energieVorwoche:e0.n?Math.round(e0.a*10)/10:null,checkins:S.checks.slice(-7).map(x=>({d:x.d,e:x.e})),naechsteFrist:nd?{d:nd.d,was:nd.l,inTagen:diffD(nd.d,t)}:null,kursZumNordstern:typeof mtKurs==='function'?mtKurs():null}}
 function rtBriefLocal(){const f=rtFocus();const bs=typeof bsAll==='function'?bsAll()[0]:null;const nd=nextDeadline();const nm=S.name?', '+S.name:'';
  const fok=f||{titel:'Erzähl ATLAS heute eine Sache, die dich voranbringt',warum:'Je mehr ATLAS weiß, desto genauer wird dein Kompass.',wenn:'nach dem ersten Kaffee',dann:'zwei Minuten mit ATLAS sprechen',einstieg:'Mikrofon antippen',schritt_id:''};
- const hin=bs?bs.titel+'. '+bs.beob:(nd?'In '+diffD(nd.d,today())+' Tagen: '+nd.l+'.':'');
+ const k=typeof mtKurs==='function'?mtKurs():null;const hin=k&&k.status&&k.ziel?k.messgroesse+': '+k.aktuell+' von '+k.ziel+' – '+k.status+(k.noetigProWoche?', nötig '+k.noetigProWoche+' pro Woche':'')+'.':bs?bs.titel+'. '+bs.beob:(nd?'In '+diffD(nd.d,today())+' Tagen: '+nd.l+'.':'');
  return{begruessung:greet()+nm+'.',gestern:'',fokus:fok,hinweis:hin,frage:'Was ist heute die eine Sache, die den Tag gewinnt?',sprechtext:greet()+nm+'. Heute zählt vor allem eins: '+fok.titel+'. '+(fok.einstieg?'Fang klein an: '+fok.einstieg+'. ':'')+(hin?'Und behalte im Blick: '+hin:''),local:true}}
 async function rtBrief(force){const r=RTD(),t=today();if(RT.brief)return;if(!force&&r.brief&&r.brief.d===t&&!r.brief.data.local)return;
  if(!sample||typeof sample!=='function'||S.kg.nodes.length<3){r.brief={d:t,data:rtBriefLocal(),at:Date.now()};save();rtPaint();return}
  RT.brief=true;rtPaint();
- try{const p=`Du bist ATLAS, das zweite Gehirn des Nutzers, und hältst sein Morgenbriefing: kurz, klar, persönlich, wie ein exzellenter Stabschef. Ziel: In 30 Sekunden weiß er, was heute zählt.\n\nDATEN:\n${JSON.stringify(rtCtx())}\n\nREGELN\n1. Genau EIN Fokus für heute. Priorität: geplantVonGesternAbend, sonst der wirkungsvollste kompassSchritt, der heute machbar ist (Energie beachten). schritt_id = dessen ID, sonst leer.\n2. "hinweis": eine nicht offensichtliche, belegbare Erkenntnis (Muster, blinder Fleck, Frist) – keine Floskel.\n3. "gestern": nur wenn Daten zu gestern da sind, sonst leer. Offenes von gestern ruhig ansprechen, ohne Vorwurf.\n4. "sprechtext": 60–90 Wörter, so formuliert, dass es vorgelesen natürlich klingt; enthält Fokus, Einstieg und Hinweis.\n5. Nur seine Daten, nichts erfinden. Deutsch, per du.`;
+ try{const p=`Du bist ATLAS, das zweite Gehirn des Nutzers, und hältst sein Morgenbriefing: kurz, klar, persönlich, wie ein exzellenter Stabschef. Ziel: In 30 Sekunden weiß er, was heute zählt.\n\nDATEN:\n${JSON.stringify(rtCtx())}\n\nREGELN\n1. Genau EIN Fokus für heute. Priorität: geplantVonGesternAbend, sonst der wirkungsvollste kompassSchritt, der heute machbar ist (Energie beachten). schritt_id = dessen ID, sonst leer.\n2. "hinweis": eine nicht offensichtliche, belegbare Erkenntnis (Muster, blinder Fleck, Frist) – keine Floskel.\n3. "gestern": nur wenn Daten zu gestern da sind, sonst leer. Offenes von gestern ruhig ansprechen, ohne Vorwurf.\n4. "sprechtext": 60–90 Wörter, so formuliert, dass es vorgelesen natürlich klingt; enthält Fokus, Einstieg und Hinweis.\n5. Wenn kursZumNordstern vorhanden ist: nenne im sprechtext in einem Satz den Kurs (z. B. „du liegst zwei Wochen hinter Plan, nötig sind 900 € pro Woche“). Ist der letzte Wert älter als 7 Tage, bitte im hinweis um den aktuellen Stand.
+6. Nur seine Daten, nichts erfinden. Deutsch, per du.`;
   const d=await aiStruct(p,RT_BS,{tier:'quick',max:8000,json:'{"begruessung":"","gestern":"","fokus":{"titel":"","warum":"","wenn":"","dann":"","einstieg":"","schritt_id":""},"hinweis":"","frage":"","sprechtext":""}',check:r=>r.fokus&&r.fokus.titel?'':'Fokus fehlt'});
   const s=(v,m)=>String(v==null?'':v).trim().slice(0,m);const f=d.fokus||{};const ids=new Set((CP().res?CP().res.schritte:[]).map(x=>x.id));
   const data={begruessung:s(d.begruessung,120),gestern:s(d.gestern,240),fokus:{titel:s(f.titel,100),warum:s(f.warum,240),wenn:s(f.wenn,120).replace(/^wenn\s+/i,''),dann:s(f.dann,140).replace(/^dann\s+/i,''),einstieg:s(f.einstieg,140),schritt_id:ids.has(String(f.schritt_id))?String(f.schritt_id):''},hinweis:s(d.hinweis,260),frage:s(d.frage,200),sprechtext:s(d.sprechtext,900)};
@@ -1659,7 +1712,7 @@ function rtYesterday(){const r=RTD(),t=today(),y=addD(t,-1);if(r.rev[y]||r.ask[y
 /* --- Darstellung in „Heute“ --- */
 function rtFocusHtml(f,big){if(!f)return'';const done=rtFocusDone();return `<div class="rtfocus${done?' done':''}"><small>Heute zählt</small><b>${esc(f.titel)}</b>${f.warum?`<p>${esc(f.warum)}</p>`:''}${f.wenn||f.dann?`<div class="rtif"><span>Wenn</span> ${esc(f.wenn||'…')} <span>dann</span> ${esc(f.dann||f.titel)}</div>`:''}${f.einstieg&&!done?`<div class="rtgo">Zwei-Minuten-Start: ${esc(f.einstieg)}</div>`:''}
  <div class="rtbtns">${done?'<span class="rtok">✓ Erledigt</span>':`<button class="btn rtgold" type="button" data-rt="fdone">Erledigt</button><button class="btn sec dark" type="button" data-rt="cal">In den Kalender</button>`}</div></div>`}
-function rtHero(){const r=RTD(),t=today(),ph=rtPhase();const b=r.brief&&r.brief.d===t?r.brief.data:null;const f=rtFocus();rtRemember(f);const rv=r.rev[t];let h='';
+function rtHero(){const r=RTD(),t=today(),ph=rtPhase();const b=r.brief&&r.brief.d===t?r.brief.data:null;const f=rtFocus();rtRemember(f);const rv=r.rev[t];let h='';if(b&&!r.bdays[t]){r.bdays[t]=1;const bk=Object.keys(r.bdays).sort();while(bk.length>120)delete r.bdays[bk.shift()];save()}
  const y=rtYesterday();if(y)h+=`<section class="rtask"><small>Kurze Nachfrage</small><b>Gestern war dein Fokus: ${esc(y.titel)}</b><p>Hat es geklappt?</p><div class="rtchips"><button type="button" data-rt="yes">Ja, erledigt</button><button type="button" data-rt="no">Nein</button></div><div class="rtchips rtwhy" hidden>${['Keine Zeit','Keine Energie','Unklar, wie','Nicht mehr wichtig','Etwas kam dazwischen'].map(x=>`<button type="button" data-rt="why" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></section>`;
  if(ph==='abend'&&!rv){h+=`<section class="rthero eve"><div class="rtmoon"></div><small>Abendreview · 60 Sekunden</small><h2>Wie war dein Tag${S.name?', '+esc(S.name):''}?</h2><p>Erzähl einfach frei. ATLAS hakt ab, was du geschafft hast, erkennt, was dich gebremst hat, und legt deinen ersten Schritt für morgen fest.</p><button class="btn rtbig" type="button" data-rt="review"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Abendreview starten</button></section>`;if(f)h+=`<section class="rthero day">${rtFocusHtml(f)}</section>`;return h}
  if(rv&&rv.res){const R=rv.res;h+=`<section class="rthero eve"><div class="rtmoon"></div><small>Tagesbilanz</small><h2>${R.done.length?R.done.length+(R.done.length===1?' Sache':' Sachen')+' geschafft':'Tag festgehalten'}</h2>${R.reflexion?`<p>${esc(R.reflexion)}</p>`:''}${r.tmr&&r.tmr.d===addD(t,1)?`<div class="rttmr"><small>Morgen zuerst</small><b>${esc(r.tmr.step.titel)}</b></div>`:''}<div class="rtbtns"><button class="btn sec dark" type="button" data-rt="revshow">Details</button>${R.sprechtext?`<button class="btn sec dark" type="button" data-rt="revspeak">${RT.speaking?'Stopp':'Vorlesen'}</button>`:''}</div></section>`;return h}
@@ -1701,11 +1754,11 @@ async function rtRevRun(tx,C){const box=$('rvres');const ok=$('shOk');if(ok){ok.
  let R=null;const ctx={heute:today(),nordstern:(CP().ns&&CP().ns.title)||null,vorgenommen:C.map(x=>({id:x.id,t:x.t})),kompassSchritte:(typeof kpOpen==='function'?kpOpen().slice(0,6).map(x=>({id:x.id,titel:x.titel,horizont:x.horizont})):[]),bericht:tx,hindernisseBisher:RTD().obst.slice(-6)};
  const p=`Du bist ATLAS und wertest das Abendreview des Nutzers aus.\n\nDATEN:\n${JSON.stringify(ctx)}\n\nREGELN\n1. "erledigt": nur IDs aus vorgenommen, die laut Bericht eindeutig erledigt sind. Alles andere aus vorgenommen kommt in "offen", mit Hindernis, falls genannt.\n2. Energie und Stimmung nur schätzen, wenn der Bericht es hergibt, sonst 0.\n3. "reflexion": 2 Sätze, ehrlich und warm, mit einer konkreten Beobachtung (z. B. ein wiederkehrendes Hindernis).\n4. "morgen": genau EIN erster Schritt für morgen, klein und konkret; bevorzugt ein offener kompassSchritt (dann dessen ID als schritt_id) oder die Fortsetzung von etwas Offenem; berücksichtige das Hindernis.\n5. Nur aus seinem Bericht und den Daten, nichts erfinden. Deutsch, per du.`;
  try{R=await aiStruct(p,RT_RS,{tier:'quick',max:8000,json:'{"erledigt":[],"offen":[{"id":"","grund":""}],"energie":0,"stimmung":0,"highlight":"","reflexion":"","morgen":{"titel":"","warum":"","wenn":"","dann":"","einstieg":"","schritt_id":""},"sprechtext":""}',check:r=>Array.isArray(r.erledigt)||Array.isArray(r.offen)?'':'Felder fehlen'})}
- catch(e){if(box)box.innerHTML=`<div class="banner orange"><div><b>Auswertung nicht möglich</b><p>${esc(typeof kpErrText==='function'?kpErrText(e):errStr(e))} Dein Text bleibt erhalten.</p>${e&&e.trail&&e.trail.length?`<details class="kptr" open><summary>Technische Details</summary><div>ATLAS 5.2.1</div>${e.trail.map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}</div></div>`;if(ok){ok.disabled=false;ok.textContent='Erneut auswerten'}const w=document.querySelector('.rvwrap');if(w)w.hidden=false;return}
+ catch(e){if(box)box.innerHTML=`<div class="banner orange"><div><b>Auswertung nicht möglich</b><p>${esc(typeof kpErrText==='function'?kpErrText(e):errStr(e))} Dein Text bleibt erhalten.</p>${e&&e.trail&&e.trail.length?`<details class="kptr" open><summary>Technische Details</summary><div>ATLAS 5.3.0</div>${e.trail.map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}</div></div>`;if(ok){ok.disabled=false;ok.textContent='Erneut auswerten'}const w=document.querySelector('.rvwrap');if(w)w.hidden=false;return}
  rtRevApply(tx,C,R)}
 function rtRevApply(tx,C,R){const r=RTD(),t=today(),c=CP();const s=(v,m)=>String(v==null?'':v).trim().slice(0,m);const byId=Object.fromEntries(C.map(x=>[x.id,x]));
  const done=(Array.isArray(R.erledigt)?R.erledigt:[]).map(String).filter(id=>byId[id]);const open=(Array.isArray(R.offen)?R.offen:[]).filter(o=>o&&byId[o.id]&&!done.includes(o.id)).map(o=>({id:o.id,grund:s(o.grund,80)}));
- done.forEach(id=>{const x=byId[id];if(x.kind==='woche'){const g=S.week.goals.find(q=>q.id===x.ref);if(g)g.d=true}if((x.kind==='kompass'||x.kind==='fokus')&&x.ref&&c.res&&c.res.schritte.some(q=>q.id===x.ref)&&!c.fb[x.ref]){c.fb[x.ref]={s:'done',at:t};c.hist.push({t:x.t,s:'done',at:t})}if(x.kind==='fokus')r.fdone={d:t,t:x.t};if(x.kind==='one'){const ch=checkOn(t);if(ch)ch.od=true}});
+ done.forEach(id=>{const x=byId[id];if(x.kind==='woche'){const g=S.week.goals.find(q=>q.id===x.ref);if(g)g.d=true}if((x.kind==='kompass'||x.kind==='fokus')&&x.ref&&c.res&&c.res.schritte.some(q=>q.id===x.ref)&&!c.fb[x.ref]){c.fb[x.ref]={s:'done',at:t};c.hist.push({t:x.t,s:'done',at:t})}if(x.kind==='fokus'){r.fdone={d:t,t:x.t};r.fdh[t]=1}if(x.kind==='one'){const ch=checkOn(t);if(ch)ch.od=true}});
  open.forEach(o=>{if(o.grund)r.obst.push({t:byId[o.id].t,grund:o.grund,at:t})});r.obst=r.obst.slice(-30);
  const e=Math.round(+R.energie||0),m=Math.round(+R.stimmung||0);if(e>=1&&e<=10&&!checkOn(t)){S.checks=S.checks.concat({d:t,e:Math.max(2,Math.min(10,Math.round(e/2)*2)),o:'',b:'',od:null,src:'review'}).sort((x,y)=>x.d<y.d?-1:1)}
  const mg=R.morgen||{};const ids=new Set(c.res?c.res.schritte.map(q=>q.id):[]);if(s(mg.titel,100))r.tmr={d:addD(t,1),step:{titel:s(mg.titel,100),warum:s(mg.warum,240),wenn:s(mg.wenn,120).replace(/^wenn\s+/i,''),dann:s(mg.dann,140).replace(/^dann\s+/i,''),einstieg:s(mg.einstieg,140),schritt_id:ids.has(String(mg.schritt_id))?String(mg.schritt_id):''}};
@@ -1713,7 +1766,7 @@ function rtRevApply(tx,C,R){const r=RTD(),t=today(),c=CP();const s=(v,m)=>String
  r.rev[t]={text:tx.slice(0,4000),res,at:Date.now()};const keys=Object.keys(r.rev).sort();while(keys.length>60)delete r.rev[keys.shift()];save();RT.revRes=res;
  /* Bericht ins Wissensnetz: wie eine Nachricht analysieren */
  try{const msg={id:uid(),role:'user',content:'Abendreview: '+tx,show:'🌙 Abendreview: '+tx,marks:[],learned:[],an:'run',step:STEPS[0]};hist.push(msg);persistChat();runAnalysis(msg,1).then(()=>{persistChat()})}catch(x){}
- rtRevShow(res,true);chime('learn');setTimeout(()=>{try{bsAuto(false)}catch(x){}},6000)}
+ rtRevShow(res,true);chime('learn');try{mtMaybe(tx,'review')}catch(x){}setTimeout(()=>{try{bsAuto(false)}catch(x){}},6000)}
 function rtRevShow(res,fresh){const html=`<section class="rvsum${fresh?' fresh':''}"><h3>${res.done.length?res.done.length+(res.done.length===1?' Sache geschafft':' Sachen geschafft'):'Dein Tag ist festgehalten'}</h3>${res.done.map(t=>`<div class="rvd">✓ ${esc(t)}</div>`).join('')}${res.open.map(o=>`<div class="rvo">○ ${esc(o.t)}${o.grund?` <small>– ${esc(o.grund)}</small>`:''}</div>`).join('')}${res.highlight?`<p class="rvhl"><small>Highlight</small>${esc(res.highlight)}</p>`:''}${res.reflexion?`<p class="rvrf">${esc(res.reflexion)}</p>`:''}${RTD().tmr&&RTD().tmr.d===addD(today(),1)?`<div class="rttmr light"><small>Morgen zuerst</small><b>${esc(RTD().tmr.step.titel)}</b>${RTD().tmr.step.einstieg?`<span>Start: ${esc(RTD().tmr.step.einstieg)}</span>`:''}</div>`:''}<div class="kpbtns">${res.sprechtext?'<button class="btn sec" type="button" data-rv="speak">Vorlesen</button>':''}<button class="btn" type="button" data-rv="close">Fertig</button></div></section>`;
  if(fresh&&$('rvres')){$('rvres').innerHTML=html;const w=document.querySelector('.rvwrap');if(w)w.hidden=true;$('shOk').hidden=true;$('shX').textContent='Schließen';setTimeout(()=>{const el=document.querySelector('.rvsum');if(el){const b=el.getBoundingClientRect();if(res.done.length)burst(b.left+b.width/2,b.top+40,'#30d158',44)}},200)}
  else{sheet('Tagesbilanz',html,null);shClick=e=>{const b=e.target.closest('[data-rv]');if(!b)return;if(b.dataset.rv==='speak')rtSpeak(res.sprechtext);if(b.dataset.rv==='close')closeSheet()}}}
@@ -1726,9 +1779,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!
  if(a==='revspeak'){const v=r.rev[t];if(v&&v.res)rtSpeak(v.res.sprechtext);return}
  if(a==='cal'){rtCalSheet();return}
  if(a==='q'){location.hash='gespraech';setTimeout(()=>ask('Frage für heute aus meinem Briefing: „'+b.dataset.v+'“ – stell sie mir und hör mir zu.'),350);return}
- if(a==='fdone'){const f=rtFocus();if(!f)return;r.fdone={d:t,t:f.titel};const c=CP();if(f.schritt_id&&c.res&&c.res.schritte.some(q=>q.id===f.schritt_id)&&!c.fb[f.schritt_id]){kpFeedback(f.schritt_id,'done',b)}else{const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top,'#ffd60a',36);chime('learn');toast('Stark – Fokus erledigt')}save();rtPaint();return}
+ if(a==='fdone'){const f=rtFocus();if(!f)return;r.fdone={d:t,t:f.titel};r.fdh[t]=1;const c=CP();if(f.schritt_id&&c.res&&c.res.schritte.some(q=>q.id===f.schritt_id)&&!c.fb[f.schritt_id]){kpFeedback(f.schritt_id,'done',b)}else{const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top,'#ffd60a',36);chime('learn');toast('Stark – Fokus erledigt')}save();rtPaint();return}
  const y=addD(t,-1);const yf=rtYesterday();
- if(a==='yes'&&yf){r.ask[y]='done';r.fdone=r.fdone&&r.fdone.d===t?r.fdone:{d:y,t:yf.titel};const c=CP();if(yf.schritt_id&&c.res&&!c.fb[yf.schritt_id]){c.fb[yf.schritt_id]={s:'done',at:y};c.hist.push({t:yf.titel,s:'done',at:y})}save();chime('learn');toast('Super – ATLAS hat es notiert');rtPaint();return}
+ if(a==='yes'&&yf){r.ask[y]='done';r.fdh[y]=1;r.fdone=r.fdone&&r.fdone.d===t?r.fdone:{d:y,t:yf.titel};const c=CP();if(yf.schritt_id&&c.res&&!c.fb[yf.schritt_id]){c.fb[yf.schritt_id]={s:'done',at:y};c.hist.push({t:yf.titel,s:'done',at:y})}save();chime('learn');toast('Super – ATLAS hat es notiert');rtPaint();return}
  if(a==='no'){const w=b.closest('.rtask').querySelector('.rtwhy');if(w)w.hidden=false;return}
  if(a==='why'&&yf){r.ask[y]='skip';r.obst.push({t:yf.titel,grund:b.dataset.v,at:y});const c=CP();if(yf.schritt_id&&c.res&&!c.fb[yf.schritt_id]){c.fb[yf.schritt_id]={s:'skip',at:y};c.hist.push({t:yf.titel,s:'skip',at:y})}save();toast('Notiert – ATLAS plant das ein');rtPaint();setTimeout(()=>{try{bsAuto(false)}catch(x){}},1500);return}},true);
 /* --- Sicherung fällig --- */
@@ -1737,6 +1790,168 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rtx]
 try{window.__RT={RT,RTD,rtBrief,rtFocus,rtReview,rtRevApply,rtPhase,rtIcs,rtYesterday}}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#shX,#scrim')&&RT.rec){try{RT.rec.cancel()}catch(x){}RT.rec=null;RT.recOn=false}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&RT.rec){try{RT.rec.cancel()}catch(x){}RT.rec=null;RT.recOn=false}});
+
+
+/* ================= FORTSCHRITTS-KERN: Messgrößen · Prognose · Wochen-Scorecard ================= */
+const MT={busy:false,q:Promise.resolve(),open:null};
+function MTD(){if(!S.met||typeof S.met!=='object')S.met={list:[]};if(!Array.isArray(S.met.list))S.met.list=[];S.met.list.forEach(m=>{if(!Array.isArray(m.points))m.points=[]});return S.met}
+/* --- Zahlen verstehen: „8.200 €“, „1,5“, „15k“, „1,2 Mio“ --- */
+const MT_RX1=/[-−]?\d{1,3}(?:[ .'’]\d{3})+(?:,\d+)?/,MT_RX2=/[-−]?\d+(?:[.,]\d+)?/;
+function mtParse(s){if(typeof s==='number')return isFinite(s)?s:NaN;s=String(s==null?'':s).replace(/ | /g,' ');let m=s.match(MT_RX1),v;
+ const m2=s.match(MT_RX2);if(m&&m2&&m2.index<m.index)m=null;
+ if(m)v=parseFloat(m[0].replace(/−/,'-').replace(/[ .'’]/g,'').replace(',','.'));else{m=m2;if(!m)return NaN;v=parseFloat(m[0].replace(/−/,'-').replace(',','.'))}
+ const rest=s.slice(m.index+m[0].length);const k=rest.match(/^\s*(k|tsd\.?|tausend|mio\.?|millionen?|million|mrd\.?|milliarden?)(?![a-zäöü])/i);
+ if(k){const w=k[1].toLowerCase();v*=/^(k|tsd|tausend)/.test(w)?1e3:/^(mio|million)/.test(w)?1e6:1e9}return v}
+function mtUnit(s){s=String(s||'');if(/€|eur/i.test(s))return'€';if(/\$|usd|dollar/i.test(s))return'$';if(/%|prozent/i.test(s))return'%';if(/\bkg\b|kilo/i.test(s))return'kg';if(/\bkm\b/i.test(s))return'km';if(/\b(std|stunden|h)\b/i.test(s))return'h';
+ const mm=s.match(MT_RX1)||s.match(MT_RX2);const r=(mm?s.slice(mm.index+mm[0].length):'').replace(/^\s*(k|tsd\.?|tausend|mio\.?|millionen?|mrd\.?)(?![a-zäöü])/i,' ').trim().split(/\s+/)[0]||'';return /^[A-Za-zÄÖÜäöüß]{2,14}$/.test(r)?r:''}
+function mtFmt(v,u){if(v==null||!isFinite(v))return'–';const a=Math.abs(v);const s=v.toLocaleString('de-DE',{maximumFractionDigits:a>=100?0:a>=10?1:2});return u?(u==='%'?s+' %':s+' '+u):s}
+function mtSig(v,u){if(v==null||!isFinite(v))return'–';return(v>0?'+':v<0?'−':'±')+mtFmt(Math.abs(v),u)}
+function mtShort(v){const a=Math.abs(v);if(a>=1e6)return(v/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio';if(a>=1e4)return(v/1e3).toLocaleString('de-DE',{maximumFractionDigits:0})+'k';return v.toLocaleString('de-DE',{maximumFractionDigits:a>=100?0:1})}
+function mtDate(d,o){return d?new Date(d+'T12:00').toLocaleDateString('de-DE',o||{day:'numeric',month:'short'}):''}
+const mtSame=(a,b)=>String(a||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'')===String(b||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+/* --- Reihen --- */
+function mtEnergy(){return{id:'_e',name:'Energie',unit:'/10',dir:'up',target:null,due:null,virtual:true,points:S.checks.filter(c=>c.e!=null).map(c=>({id:c.d,d:c.d,v:+c.e,src:'checkin'}))}}
+function mtAll(){return MTD().list.concat(S.checks.length?[mtEnergy()]:[])}
+function mtGet(id){return id==='_e'?mtEnergy():MTD().list.find(m=>m.id===id)}
+function mtNs(){return MTD().list.find(m=>m.ns)||null}
+function mtPts(m){return(m.points||[]).filter(p=>p&&isFinite(+p.v)&&/^\d{4}-\d{2}-\d{2}$/.test(p.d)).map(p=>Object.assign({},p,{v:+p.v})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+function mtAdd(m,v,d,src,note){d=d&&d<=today()?d:today();const p={id:uid(),d,v:+v,src:src||'manuell',note:String(note||'').slice(0,140)};const ex=m.points.filter(q=>q.d===d);m.points=m.points.filter(q=>q.d!==d);m.points.push(p);if(m.points.length>400)m.points=mtPts(m).slice(-400);p.prev=ex.length?ex[ex.length-1]:null;return p}
+/* --- Nordstern-Messgröße aus dem Kompass übernehmen --- */
+function mtNsSync(){const c=CP(),r=c.res,M=MTD();let ns=mtNs();if(!r||!r.nordstern||!r.nordstern.metrik||!r.nordstern.metrik.name)return ns;
+ const mk=r.nordstern.metrik,fr=r.nordstern.frist||null;const key=mk.name+'|'+mk.ziel+'|'+mk.ist+'|'+(fr||'');if(M.nsKey===key)return ns;M.nsKey=key;
+ const tg=mtParse(mk.ziel),ist=mtParse(mk.ist);
+ const dir=isFinite(tg)&&isFinite(ist)&&tg!==ist?(tg<ist?'down':'up'):/abnehm|reduz|senk|weniger|schulden|gewicht|kosten|ausgaben/i.test(mk.name)?'down':'up';
+ if(ns&&ns.user){save();return ns}
+ if(!(ns&&mtSame(ns.name,mk.name))){if(ns)ns.ns=false;ns=M.list.find(x=>mtSame(x.name,mk.name));if(!ns){ns={id:uid(),name:mk.name.slice(0,60),unit:mtUnit(mk.ziel)||mtUnit(mk.ist),dir,target:null,due:null,src:'kompass',created:today(),points:[]};M.list.unshift(ns)}ns.ns=true}
+ if(!ns.edited){if(isFinite(tg))ns.target=tg;if(fr)ns.due=fr;if(!ns.unit)ns.unit=mtUnit(mk.ziel)||mtUnit(mk.ist);ns.dir=ns.dir||dir}
+ if(isFinite(ist)&&!ns.points.length)delete mtAdd(ns,ist,today(),'kompass','Stand laut Kompass').prev;
+ save();return ns}
+/* --- Prognose: gewichtete Regression (letzte 30 Tage doppelt) --- */
+function mtForecast(m,asOf){const t=asOf||today();const P=mtPts(m).filter(p=>p.d<=t);const R={n:P.length,first:P[0]||null,last:P[P.length-1]||null,target:m.target!=null&&isFinite(m.target)?+m.target:null,due:m.due||null,status:'empty',t};
+ if(!P.length)return R;const sg=m.dir==='down'?-1:1;const d0=P[0].d;R.d0=d0;
+ if(new Set(P.map(p=>p.d)).size>=2){let sw=0,sx=0,sy=0,sxx=0,sxy=0;P.forEach(p=>{const x=diffD(p.d,d0),w=diffD(t,p.d)<=30?2:1;sw+=w;sx+=w*x;sy+=w*p.v;sxx+=w*x*x;sxy+=w*x*p.v});const den=sw*sxx-sx*sx;if(den>1e-9){R.b=(sw*sxy-sx*sy)/den;R.a=(sy-R.b*sx)/sw;R.trend=R.a+R.b*diffD(t,d0);R.perWeek=R.b*7}}
+ const cur=R.last.v;if(R.target==null){R.status=R.b!=null?'nogoal':'few';return R}
+ R.left=R.target-cur;const span=(R.target-P[0].v)*sg;R.progress=span>0?Math.max(0,Math.min(1,(cur-P[0].v)*sg/span)):((R.target-cur)*sg<=0?1:0);
+ if(R.due){R.daysLeft=diffD(R.due,t);R.needWeek=R.daysLeft>0?(R.target-cur)/R.daysLeft*7:null;const tot=diffD(R.due,d0);if(tot>0)R.soll=P[0].v+(R.target-P[0].v)*Math.min(1,Math.max(0,diffD(t,d0)/tot))}
+ if((R.target-cur)*sg<=0){R.status='reached';R.progress=1;return R}
+ if(R.b==null){R.status='few';return R}
+ if(R.b*sg<=1e-9){R.status='away';return R}
+ const days=Math.max(0,(R.target-R.trend)/R.b);if(days>3650){R.status=R.due?'behind':'slow';R.weeks=R.due?-(days-R.daysLeft)/7:null;R.eta=null;return R}
+ R.eta=addD(t,Math.round(days));if(!R.due){R.status='on';return R}
+ R.weeks=diffD(R.due,R.eta)/7;R.status=R.weeks>=.5?'ahead':R.weeks>-.5?'on':'behind';return R}
+function mtOk(f){return['reached','ahead','on'].includes(f.status)}
+function mtStatus(f){const w=Math.abs(Math.round(f.weeks||0));const W=w===1?'1 Woche':w>104?'über 2 Jahre':w+' Wochen';
+ return{reached:'Ziel erreicht',ahead:W+' vor Plan',on:'Auf Kurs',behind:W+' hinter Plan',away:'Trend zeigt weg vom Ziel',slow:'Tempo zu gering',few:'Noch 1 Messpunkt',nogoal:'Ohne Zielwert',empty:'Noch kein Wert'}[f.status]||''}
+function mtPill(f){return `<span class="mtpill s-${f.status}">${esc(mtStatus(f))}</span>`}
+function mtLine(m,f){if(f.status==='reached')return 'Geschafft – Zeit für ein neues Ziel.';if(f.status==='empty')return 'Trag den ersten Wert ein, dann rechnet ATLAS deinen Kurs.';if(f.status==='few')return 'Ab dem zweiten Messpunkt an einem anderen Tag rechnet ATLAS deine Prognose.';
+ const a=[];if(f.eta)a.push('Prognose: Ziel am '+mtDate(f.eta,{day:'numeric',month:'short',year:'numeric'}));if(f.needWeek!=null&&f.status!=='ahead'&&f.status!=='on')a.push('nötig: '+mtSig(f.needWeek,m.unit)+' pro Woche');if(f.perWeek!=null)a.push('aktuell '+mtSig(f.perWeek,m.unit)+' pro Woche');return a.join(' · ')}
+function mtInsight(m,f){if(f.status==='behind'&&f.needWeek!=null&&f.perWeek!=null&&f.needWeek>0&&m.dir!=='down'||f.status==='behind'&&f.needWeek!=null&&f.perWeek!=null&&m.dir==='down'){const gap=f.needWeek-f.perWeek;return 'Für '+mtDate(f.due,{day:'numeric',month:'long'})+' brauchst du '+mtSig(gap,m.unit).replace(/^[+−]/,'')+' '+(m.dir==='down'?'mehr Abbau':'mehr')+' pro Woche als bisher. Genau daran richtet ATLAS deinen Kompass aus.'}
+ if(f.status==='ahead')return 'Bleib bei diesem Tempo – dann bist du '+mtStatus(f).replace(' vor Plan','')+' früher am Ziel.';if(f.status==='on')return 'Genau im Plan. Halte das Tempo und trag jede Woche einen Wert ein.';if(f.status==='away')return 'Die letzten Werte gehen in die falsche Richtung. Sprich mit ATLAS darüber, was sich verändert hat.';return mtLine(m,f)}
+/* --- Diagramm --- */
+function mtChart(m,f,o){o=o||{};const P=mtPts(m).filter(p=>p.d<=f.t);if(!P.length)return '';const W=340,H=o.h||150,PL=40,PR=12,PT=12,PB=22;const t=f.t,d0=P[0].d;
+ let dE=t;if(f.due&&f.due>dE)dE=f.due;if(f.eta&&f.eta>dE&&diffD(f.eta,t)<400)dE=f.eta;if(diffD(dE,d0)<7)dE=addD(d0,7);const span=diffD(dE,d0);
+ const X=d=>PL+diffD(d,d0)/span*(W-PL-PR);const ys=P.map(p=>p.v);if(f.target!=null)ys.push(f.target);const tr=d=>f.a+f.b*diffD(d,d0);if(f.b!=null)ys.push(tr(dE),tr(P[P.length-1].d));
+ let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<1e-9){lo-=1;hi+=1}const pd=(hi-lo)*.1;lo-=pd;hi+=pd;if(Math.min(...P.map(p=>p.v))>=0&&lo<0&&(f.target==null||f.target>=0))lo=Math.max(lo,0);
+ const Y=v=>PT+(1-(v-lo)/(hi-lo))*(H-PT-PB);const c=(v)=>Math.max(PT,Math.min(H-PB,v));let s=`<svg class="mtch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf ${esc(m.name)}"><defs><linearGradient id="mtg${o.k||''}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mtc)" stop-opacity=".32"/><stop offset="1" stop-color="var(--mtc)" stop-opacity="0"/></linearGradient></defs>`;
+ [lo+pd,(lo+hi)/2,hi-pd].forEach(v=>{const y=Y(v).toFixed(1);s+=`<line class="g" x1="${PL}" x2="${W-PR}" y1="${y}" y2="${y}"/><text class="ax" x="${PL-6}" y="${(+y+3.5).toFixed(1)}" text-anchor="end">${esc(mtShort(v))}</text>`});
+ if(f.due&&f.target!=null&&diffD(f.due,d0)>0)s+=`<line class="so" x1="${X(d0).toFixed(1)}" y1="${Y(P[0].v).toFixed(1)}" x2="${X(f.due).toFixed(1)}" y2="${Y(f.target).toFixed(1)}"/>`;
+ if(f.target!=null){const y=Y(f.target).toFixed(1);s+=`<line class="tg" x1="${PL}" x2="${W-PR}" y1="${y}" y2="${y}"/><text class="tgl" x="${W-PR}" y="${(+y-5).toFixed(1)}" text-anchor="end">Ziel ${esc(mtShort(f.target))}</text>`}
+ if(f.due&&f.due<=dE){const x=X(f.due).toFixed(1);s+=`<line class="du" x1="${x}" x2="${x}" y1="${PT}" y2="${H-PB}"/>`}
+ if(f.b!=null&&f.status!=='reached'){const l=P[P.length-1].d;s+=`<line class="pr" x1="${X(l).toFixed(1)}" y1="${c(Y(tr(l))).toFixed(1)}" x2="${X(dE).toFixed(1)}" y2="${c(Y(tr(dE))).toFixed(1)}"/>`}
+ const pts=P.map(p=>[X(p.d),Y(p.v)]);if(pts.length>1)s+=`<path d="M${pts[0][0].toFixed(1)},${H-PB} ${pts.map(q=>'L'+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')} L${pts[pts.length-1][0].toFixed(1)},${H-PB}Z" fill="url(#mtg${o.k||''})"/><polyline class="ln" points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/>`;
+ pts.slice(-40).forEach((q,i,a)=>{s+=`<circle class="${i===a.length-1?'pl':'pt'}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${i===a.length-1?4.5:2.6}"/>`});
+ const xt=X(t).toFixed(1);if(t>d0)s+=`<line class="td" x1="${xt}" x2="${xt}" y1="${PT}" y2="${H-PB}"/>`;
+ s+=`<text class="ax" x="${PL}" y="${H-6}">${esc(mtDate(d0))}</text>${t>d0&&diffD(dE,t)>span*.25&&diffD(t,d0)>span*.25?`<text class="ax" x="${xt}" y="${H-6}" text-anchor="middle">heute</text>`:''}<text class="ax" x="${W-PR}" y="${H-6}" text-anchor="end">${esc(mtDate(dE,{month:'short',year:'2-digit'}))}</text></svg>`;return s}
+function mtSpark(m){const P=mtPts(m).slice(-20);if(P.length<2)return '<svg class="mtsp" viewBox="0 0 72 26"></svg>';let lo=Math.min(...P.map(p=>p.v)),hi=Math.max(...P.map(p=>p.v));if(hi-lo<1e-9){lo-=1;hi+=1}const t0=P[0].d,sp=Math.max(1,diffD(P[P.length-1].d,t0));const q=P.map(p=>[(2+diffD(p.d,t0)/sp*68).toFixed(1),(3+(1-(p.v-lo)/(hi-lo))*20).toFixed(1)]);return `<svg class="mtsp" viewBox="0 0 72 26"><polyline points="${q.map(x=>x.join(',')).join(' ')}"/><circle cx="${q[q.length-1][0]}" cy="${q[q.length-1][1]}" r="2.6"/></svg>`}
+/* --- Wochen-Scorecard --- */
+function mtMon(d){const x=new Date(d+'T12:00');return addD(d,-((x.getDay()+6)%7))}
+function mtWeek(k){const r=RTD(),c=CP(),t=today();const st=addD(mtMon(t),-7*k),en=addD(st,6),days=[];for(let i=0;i<7;i++){const d=addD(st,i);if(d<=t)days.push(d)}
+ const fd=d=>{if(r.fdh&&r.fdh[d])return true;if(r.fdone&&r.fdone.d===d)return true;if(r.ask&&r.ask[d]==='done')return true;const f=r.fhist[d];if(f&&f.schritt_id&&c.fb[f.schritt_id]&&c.fb[f.schritt_id].s==='done'&&c.fb[f.schritt_id].at===d)return true;const rv=r.rev[d];return!!(f&&rv&&rv.res&&(rv.res.done||[]).includes(f.titel))};
+ let fn=0,fdn=0;days.forEach(d=>{if(!r.fhist[d])return;const ok=fd(d);if(d===t&&!ok)return;fn++;if(ok)fdn++});
+ const bd=d=>!!((r.bdays&&r.bdays[d])||(r.brief&&r.brief.d===d));const loop=days.filter(d=>bd(d)&&r.rev[d]).length,nb=days.filter(bd).length,nr=days.filter(d=>r.rev[d]).length;
+ const ns=mtNs();const pool=ns?[ns]:MTD().list;const mw=pool.reduce((a,m)=>a+mtPts(m).filter(p=>p.d>=st&&p.d<=en).length,0);
+ const f=ns?mtForecast(ns,k?en:t):null;const errs=(S.errs||[]).filter(e=>e.d>=st&&e.d<=en).length;
+ return{st,en,cur:!k,past:days.length,ums:fn?fdn/fn:null,fn,fdn,loop,nb,nr,mw,kurs:f&&f.status!=='empty'?mtOk(f):null,kursF:f,errs}}
+function mtStart(){const ds=[];S.kg.nodes.forEach(n=>{if(n.created)ds.push(String(n.created).slice(0,10))});S.checks.forEach(c=>ds.push(c.d));const r=RTD();Object.keys(r.fhist).forEach(d=>ds.push(d));return ds.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort()[0]||today()}
+function mtScore(){const W=[];const s0=mtStart();for(let k=7;k>=0;k--){const x=mtWeek(k);x.pre=x.en<s0;W.push(x)}const w=W[7],p=W[6];
+ const dot=(ok,has)=>`<i class="${has?(ok?'ok':'no'):''}"></i>`;
+ const row=(lbl,goal,val,ok,has,prev,dots,sub)=>`<div class="mtsc${has?(ok?' ok':' no'):''}"><div class="mtscl"><b>${lbl}</b><small>${goal}</small></div><div class="mtscv"><b>${val}</b><small>${prev}</small></div><div class="mtdots" aria-hidden="true">${dots}</div>${sub?`<p>${sub}</p>`:''}</div>`;
+ const pc=v=>v==null?'–':Math.round(v*100)+' %';const ns=mtNs();let h=`<section class="card mtscore"><div class="ch"><div class="kick" style="color:var(--green);white-space:nowrap">${IC.flag}Wochen-Scorecard</div><small style="white-space:nowrap">KW ${esc(isoWeek(new Date(w.st+'T12:00')).split('-W')[1])}</small></div>`;
+ h+=row('Fortschritt','Nordstern auf Kurs',w.kurs==null?'–':w.kurs?'Ja':'Nein',!!w.kurs,w.kurs!=null,p.kurs==null?'':'Vorwoche: '+(p.kurs?'Ja':'Nein'),W.map(x=>dot(x.kurs,x.kurs!=null)).join(''),ns?'':'Noch keine Nordstern-Messgröße');
+ h+=row('Messwerte','mind. 1 pro Woche',String(w.mw),w.mw>=1,w.mw>=1||w.past>=5||!w.cur,'Vorwoche: '+p.mw,W.map(x=>dot(x.mw>=1,x.mw>=1||(!x.cur&&!x.pre))).join(''));
+ h+=row('Umsetzung','≥ 70 % der Fokus-Schritte',pc(w.ums),w.ums!=null&&w.ums>=.7,w.ums!=null,w.fn?w.fdn+' von '+w.fn+' Tagen':'Noch kein abgeschlossener Fokus-Tag',W.map(x=>dot(x.ums!=null&&x.ums>=.7,x.ums!=null)).join(''));
+ const lt=Math.max(1,w.past);h+=row('Kreislauf','Briefing + Review an 5 von 7 Tagen',w.loop+' / 7',w.cur?w.loop>=Math.min(5,Math.ceil(lt*5/7)):w.loop>=5,w.past>=1,'Briefing '+w.nb+' · Review '+w.nr,W.map(x=>dot(x.loop>=5,x.loop>=5||(!x.cur&&!x.pre))).join(''));
+ h+=row('Verlässlichkeit','0 blockierende Fehler',String(w.errs),w.errs===0,true,'Vorwoche: '+p.errs,W.map(x=>dot(x.errs===0,!x.pre)).join(''));
+ h+=`<div class="mtsc soon"><div class="mtscl"><b>Verständnis</b><small>≥ 10 bestätigte Aussagen</small></div><div class="mtscv"><small>ab Schritt 2</small></div></div><p class="mtlg"><i class="ok"></i>erreicht <i class="no"></i>verfehlt <i></i>keine Daten · letzte 8 Wochen</p></section>`;return h}
+/* --- Darstellung --- */
+function mtCockpit(){const c=CP(),r=c.res;mtNsSync();const m=mtNs();const nsT=(c.ns&&c.ns.title)||(r&&r.nordstern.titel)||'';
+ if(!m){if(!r)return `<section class="mtcock empty"><div class="kpstar"></div><div><small>Nordstern-Cockpit</small><b>Noch kein Nordstern</b><p>Sobald der Kompass dein wichtigstes Ziel erkannt hat, misst ATLAS hier deinen Fortschritt – mit Prognose, wann du es erreichst.</p><a class="btn sec dark" href="#plan">Zum Kompass</a></div></section>`;
+  return `<section class="mtcock empty"><div class="kpstar"></div><div><small>Nordstern-Cockpit</small><b>${esc(nsT)}</b><p>Woran misst du dieses Ziel? Leg eine Zahl fest, dann zeigt ATLAS dir jede Woche, ob du auf Kurs bist.</p><button class="btn gold" type="button" data-mt="new" data-ns="1">Messgröße festlegen</button></div></section>`}
+ const f=mtForecast(m);const L=f.last;
+ return `<section class="mtcock" style="--mtc:#64d2ff"><div class="mtch1"><div class="kpstar sm"></div><div><small>Nordstern</small><b class="mtnst">${esc(nsT||m.name)}</b></div></div>
+ <div class="mtmeta"><span>${esc(m.name)}</span>${mtPill(f)}</div><div class="mtbig"><b>${esc(L?mtFmt(L.v,m.unit):'–')}</b>${f.target!=null?`<span>von ${esc(mtFmt(f.target,m.unit))}${f.due?' bis '+esc(mtDate(f.due,{day:'numeric',month:'short',year:'numeric'})):''}</span>`:''}</div>
+ ${f.target!=null&&L?`<div class="mtbar"><i style="width:${Math.round((f.progress||0)*100)}%"></i></div>`:''}
+ ${L?`<div class="mtfig">${mtChart(m,f,{k:'c',h:160})}</div>`:''}
+ <div class="mtst">${f.eta?`<div><small>Prognose</small><b>${esc(mtDate(f.eta,{day:'numeric',month:'short',year:'2-digit'}))}</b></div>`:''}${f.perWeek!=null?`<div><small>Tempo / Woche</small><b>${esc(mtSig(f.perWeek,m.unit))}</b></div>`:''}${f.needWeek!=null&&f.status!=='reached'?`<div><small>Nötig / Woche</small><b>${esc(mtSig(f.needWeek,m.unit))}</b></div>`:''}${f.daysLeft!=null&&f.daysLeft>=0?`<div><small>Noch</small><b>${f.daysLeft} Tage</b></div>`:''}</div>
+ <p class="mtln">${esc(mtInsight(m,f))}</p>
+ <div class="kpbtns"><button class="btn gold" type="button" data-mt="val" data-id="${m.id}">Wert eintragen</button><button class="btn sec dark" type="button" data-mt="det" data-id="${m.id}">Details</button></div></section>`}
+function mtListHtml(){const L=mtAll().filter(m=>!m.ns);let h=`<div class="mth2"><h2>Messgrößen</h2><button class="link" type="button" data-mt="new">+ Neu</button></div>`;
+ if(!L.length)return h+`<section class="card"><p class="muted" style="margin:0">Nenn ATLAS im Gespräch einfach Zahlen („Ich wiege heute 82 kg“, „Diesen Monat 6.400 € Umsatz“) – er legt die Messgröße automatisch an. Oder tippe auf „+ Neu“.</p></section>`;
+ return h+`<section class="card rows mtrows">${L.map(m=>{const f=mtForecast(m);const l=f.last;return `<button class="row" type="button" data-mt="det" data-id="${m.id}"><div class="tx">${esc(m.name)}<small>${l?esc(mtFmt(l.v,m.unit))+' · '+esc(mtDate(l.d)):'Noch kein Wert'}${f.target!=null?' · Ziel '+esc(mtFmt(f.target,m.unit)):''}</small></div>${mtSpark(m)}${f.status!=='nogoal'&&f.status!=='empty'&&f.status!=='few'?mtPill(f):''}${CHEV}</button>`}).join('')}</section>`}
+function vEin(){let h=`<div class="lt"><div class="d">Was zählt, gemessen</div><h1>Fortschritt</h1></div>`;try{h+=mtCockpit()+mtScore()+mtListHtml()}catch(e){h+=`<div class="banner orange"><div><b>Fortschritt nicht darstellbar</b><p>${esc(errStr(e))}</p></div></div>`}
+ h+=`<h2>Weitere Einblicke</h2>`+einblickeOld();$('v-einblicke').innerHTML=h;drawRad();drawE()}
+function mtToday(){try{mtNsSync()}catch(e){}const m=mtNs();if(!m)return '';const f=mtForecast(m);if(f.status==='empty')return `<a class="card mttoday" href="#einblicke"><div class="mtth"><small>Kurs zum Nordstern</small></div><b>${esc(m.name)}</b><p>Trag den aktuellen Stand ein – dann zeigt ATLAS, ob du auf Kurs bist.</p></a>`;
+ return `<a class="card mttoday" href="#einblicke"><div class="mtth"><small>Kurs zum Nordstern</small>${mtPill(f)}</div><b>${esc(mtFmt(f.last.v,m.unit))}${f.target!=null?` <span>von ${esc(mtFmt(f.target,m.unit))}</span>`:''}</b>${f.target!=null?`<div class="mtbar"><i style="width:${Math.round((f.progress||0)*100)}%"></i></div>`:''}<p>${esc(mtLine(m,f))}</p></a>`}
+/* --- Sheets --- */
+function mtDetail(id){const m=mtGet(id);if(!m)return;MT.open=id;const f=mtForecast(m);const P=mtPts(m).slice().reverse();
+ const src={manuell:'von dir',chat:'aus Gespräch',review:'aus Review',kompass:'aus Kompass',checkin:'Check-in'};
+ sheet(m.name,`<div class="mtdet" style="--mtc:var(--blue)"><div class="mtdh">${mtPill(f)}${m.ns?'<span class="mtnsb">Nordstern</span>':''}</div>${P.length?`<div class="mtfig">${mtChart(m,f,{k:'d',h:170})}</div>`:''}
+ <div class="mtst light"><div><small>Aktuell</small><b>${esc(f.last?mtFmt(f.last.v,m.unit):'–')}</b></div>${f.target!=null?`<div><small>Ziel</small><b>${esc(mtFmt(f.target,m.unit))}</b></div>`:''}${f.due?`<div><small>Frist</small><b>${esc(mtDate(f.due,{day:'numeric',month:'short',year:'2-digit'}))}</b></div>`:''}${f.eta?`<div><small>Prognose</small><b>${esc(mtDate(f.eta,{day:'numeric',month:'short',year:'2-digit'}))}</b></div>`:''}${f.perWeek!=null?`<div><small>Tempo / Woche</small><b>${esc(mtSig(f.perWeek,m.unit))}</b></div>`:''}${f.needWeek!=null&&f.status!=='reached'?`<div><small>Nötig / Woche</small><b>${esc(mtSig(f.needWeek,m.unit))}</b></div>`:''}</div>
+ <p class="muted mtln2">${esc(mtLine(m,f))}</p>${m.virtual?'<p class="foot">Diese Werte kommen aus deinen Check-ins.</p>':''}
+ <h3 class="mth3">Messpunkte (${P.length})</h3><div class="mtpts">${P.slice(0,60).map(p=>`<div class="mtp"><div><b>${esc(mtFmt(p.v,m.unit))}</b><small>${esc(mtDate(p.d,{day:'numeric',month:'short',year:'numeric'}))} · ${esc(src[p.src]||p.src)}${p.note?' · '+esc(p.note):''}</small></div>${m.virtual?'':`<button type="button" class="mtx" data-mtp="${p.id}" aria-label="Messpunkt löschen">×</button>`}</div>`).join('')||'<p class="muted">Noch keine Werte.</p>'}</div>
+ ${m.virtual?'':`<div class="kpbtns"><button class="btn sec" type="button" data-mts="edit">Bearbeiten</button></div>`}</div>`,m.virtual?null:()=>{mtValSheet(id);return false},'Eintragen');
+ shClick=e=>{const b=e.target.closest('[data-mtp],[data-mts]');if(!b)return;if(b.dataset.mts==='edit'){mtEditSheet(id);return}const pid=b.dataset.mtp;if(b.classList.contains('arm')){m.points=m.points.filter(p=>p.id!==pid);save();mtDetail(id);mtPaint();toast('Messpunkt gelöscht');return}b.classList.add('arm');b.textContent='Löschen';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='×'}},3000)}}
+function mtValSheet(id){const m=mtGet(id);if(!m||m.virtual)return;const l=mtPts(m).slice(-1)[0];
+ sheet('Wert eintragen',`<p class="muted" style="margin-top:0">${esc(m.name)}${l?' · zuletzt '+esc(mtFmt(l.v,m.unit))+' am '+esc(mtDate(l.d)):''}</p><label class="lbl" for="mtv">Wert${m.unit?' in '+esc(m.unit):''}</label><input class="in" id="mtv" inputmode="decimal" autocomplete="off" placeholder="${l?esc(String(l.v).replace('.',',')):'z. B. 4.200'}"><label class="lbl" for="mtd">Datum</label><input class="in" id="mtd" type="date" value="${today()}" max="${today()}"><label class="lbl" for="mtn">Notiz (optional)</label><input class="in" id="mtn" maxlength="140" placeholder="z. B. inkl. Großauftrag">`,()=>{const v=mtParse($('mtv').value);if(!isFinite(v)){toast('Bitte eine Zahl eingeben');return false}const before=mtForecast(m);delete mtAdd(m,v,$('mtd').value||today(),'manuell',$('mtn').value.trim()).prev;save();mtPaint();mtCelebrate(m,before)},'Speichern')}
+function mtEditSheet(id,o){o=o||{};const m=id?mtGet(id):null;const c=CP();const nsT=(c.ns&&c.ns.title)||(c.res&&c.res.nordstern.titel)||'';const mk=c.res&&c.res.nordstern.metrik;
+ const pre=m||(o.ns?{name:(mk&&mk.name)||'',unit:mtUnit(mk&&mk.ziel),target:mk?mtParse(mk.ziel):null,due:(c.res&&c.res.nordstern.frist)||'',dir:'up'}:{name:'',unit:'',target:null,due:'',dir:'up'});const nv=v=>v==null||!isFinite(v)?'':String(v).replace('.',',');
+ sheet(m?'Messgröße bearbeiten':'Neue Messgröße',`${o.ns&&nsT?`<p class="muted" style="margin-top:0">Für deinen Nordstern: ${esc(nsT)}</p>`:''}<label class="lbl" for="mtname">Name</label><input class="in" id="mtname" maxlength="60" value="${esc(pre.name||'')}" placeholder="z. B. Monatsumsatz"><label class="lbl" for="mtunit">Einheit</label><input class="in" id="mtunit" maxlength="14" value="${esc(pre.unit||'')}" placeholder="z. B. €, kg, Kunden">
+ ${m?'':`<label class="lbl" for="mtstart">Aktueller Stand</label><input class="in" id="mtstart" inputmode="decimal" autocomplete="off" placeholder="optional">`}<label class="lbl" for="mttg">Zielwert</label><input class="in" id="mttg" inputmode="decimal" autocomplete="off" value="${esc(nv(pre.target))}" placeholder="optional"><label class="lbl" for="mtdue">Bis wann?</label><input class="in" id="mtdue" type="date" value="${esc(pre.due||'')}">
+ <label class="lbl" for="mtdir">Was ist besser?</label><select class="in" id="mtdir"><option value="up"${pre.dir!=='down'?' selected':''}>Mehr ist besser</option><option value="down"${pre.dir==='down'?' selected':''}>Weniger ist besser</option></select>
+ <label class="mtchk"><input type="checkbox" id="mtns"${(m&&m.ns)||o.ns?' checked':''}> Misst meinen Nordstern</label>${m?`<div class="kpbtns"><button class="btn sec mtdel" type="button" data-mtdel="1">Messgröße löschen</button></div>`:''}`,()=>{const name=$('mtname').value.trim();if(!name){toast('Bitte einen Namen eingeben');return false}const tg=mtParse($('mttg').value);const M=MTD();let x=m;
+  if(!x){x={id:uid(),name,unit:'',dir:'up',target:null,due:null,src:'manuell',created:today(),points:[]};M.list.push(x);const sv=mtParse($('mtstart').value);if(isFinite(sv))delete mtAdd(x,sv,today(),'manuell','Startwert').prev}
+  x.name=name.slice(0,60);x.unit=$('mtunit').value.trim().slice(0,14);x.target=isFinite(tg)?tg:null;x.due=$('mtdue').value||null;x.dir=$('mtdir').value==='down'?'down':'up';x.edited=true;
+  if($('mtns').checked){M.list.forEach(q=>{if(q!==x)q.ns=false});x.ns=true;x.user=true}else if(x.ns){x.ns=false}
+  save();mtPaint();toast(m?'Gespeichert':'Messgröße angelegt')},m?'Speichern':'Anlegen');
+ shClick=e=>{const b=e.target.closest('[data-mtdel]');if(!b||!m)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Wirklich löschen? Nochmal tippen';return}MTD().list=MTD().list.filter(q=>q.id!==m.id);save();closeSheet();mtPaint();toast('Messgröße gelöscht')}}
+function mtCelebrate(m,before){const f=mtForecast(m);if(f.status==='reached'&&before.status!=='reached'){burst(innerWidth/2,innerHeight*.35,'#ffd60a',60);chime('learn');toast('Ziel erreicht!');return}
+ chime('update');toast(mtOk(f)?'Eingetragen · '+mtStatus(f):'Eingetragen')}
+function mtPaint(){try{const v=curView();if(v==='einblicke')vEin();else if(v==='heute'||v==='gespraech')vHeute();else if(v==='plan')vPlan()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b||b.closest('#sheet'))return;e.preventDefault();e.stopPropagation();const a=b.dataset.mt;
+ if(a==='val')mtValSheet(b.dataset.id);else if(a==='det')mtDetail(b.dataset.id);else if(a==='new')mtEditSheet(null,{ns:!!b.dataset.ns})},true);
+/* --- Messwerte automatisch aus Gespräch und Review erkennen --- */
+const MT_SCHEMA={type:'object',additionalProperties:false,properties:{werte:{type:'array',items:{type:'object',additionalProperties:false,properties:{metrik_id:{type:'string',description:'ID einer bestehenden Messgröße oder leer'},name:{type:'string',description:'kurzer Name der Messgröße, z. B. Monatsumsatz'},einheit:{type:'string',description:'z. B. €, kg, Kunden oder leer'},wert:{type:'number'},richtung:{type:'string',enum:['up','down'],description:'up = mehr ist besser'},datum:{type:'string',description:'YYYY-MM-DD, nur wenn klar ein früherer Tag gemeint ist, sonst leer'},beleg:{type:'string',description:'die Stelle im Text, max 60 Zeichen'}},required:['metrik_id','name','einheit','wert','richtung','datum','beleg']}}},required:['werte']};
+function mtCtx(){return mtAll().slice(0,12).map(m=>{const f=mtForecast(m);return{id:m.id,name:m.name,einheit:m.unit||'',nordstern:!!m.ns,aktuell:f.last?f.last.v:null,am:f.last?f.last.d:null,ziel:f.target,frist:f.due,status:mtStatus(f),tempoProWoche:f.perWeek!=null?Math.round(f.perWeek*100)/100:null,noetigProWoche:f.needWeek!=null?Math.round(f.needWeek*100)/100:null,prognoseZiel:f.eta||null}})}
+function mtKurs(){const m=mtNs();if(!m)return null;const f=mtForecast(m);if(f.status==='empty')return null;return{messgroesse:m.name,aktuell:mtFmt(f.last.v,m.unit),ziel:f.target!=null?mtFmt(f.target,m.unit):null,frist:f.due,status:mtStatus(f),tempoProWoche:f.perWeek!=null?mtSig(f.perWeek,m.unit):null,noetigProWoche:f.needWeek!=null?mtSig(f.needWeek,m.unit):null,prognose:f.eta,letzterWertVorTagen:diffD(today(),f.last.d)}}
+function mtSys(){const L=mtAll().filter(m=>m.points.length).slice(0,6);if(!L.length&&!mtNs())return '\nMESSGRÖSSEN: noch keine. Wenn der Nutzer Zahlen zu seinem Fortschritt nennt, trägt ATLAS sie automatisch ein.';
+ const k=mtKurs();return `\nFORTSCHRITT (gemessen):${k?`\nNordstern-Messgröße ${k.messgroesse}: aktuell ${k.aktuell}${k.ziel?', Ziel '+k.ziel:''}${k.frist?' bis '+k.frist:''} → ${k.status}${k.noetigProWoche?', nötig '+k.noetigProWoche+'/Woche':''}${k.tempoProWoche?', aktuell '+k.tempoProWoche+'/Woche':''}.${k.letzterWertVorTagen>7?' Letzter Wert ist '+k.letzterWertVorTagen+' Tage alt – frag bei Gelegenheit nach dem aktuellen Stand.':''}`:''}\n${L.filter(m=>!m.ns).map(m=>{const f=mtForecast(m);return m.name+': '+mtFmt(f.last.v,m.unit)+' ('+f.last.d+')'+(f.target!=null?', Ziel '+mtFmt(f.target,m.unit)+' → '+mtStatus(f):'')}).join('\n')}\nNennt der Nutzer neue Zahlen zu diesen Messgrößen, trägt ATLAS sie automatisch ein – bestätige kurz und ordne sie ein (auf Kurs oder nicht, was jetzt hilft).`}
+function mtMaybe(text,src){text=String(text||'');if(!/\d/.test(text)||text.length>5000||typeof sample!=='function')return;if(/^(abendreview:)?\s*$/i.test(text))return;
+ MT.q=MT.q.then(()=>mtDetect(text,src)).catch(()=>{})}
+async function mtDetect(text,src){const ctx=mtCtx().filter(m=>m.id!=='_e').map(m=>({id:m.id,name:m.name,einheit:m.einheit,nordstern:m.nordstern,aktuell:m.aktuell}));const c=CP();
+ const p=`Du bist der Messwert-Erkenner von ATLAS, dem zweiten Gehirn des Nutzers. Finde in seiner Nachricht konkrete, aktuelle Ist-Werte über seinen EIGENEN Fortschritt (z. B. Umsatz, Kunden, Gewicht, Ersparnisse, Schulden, Laufkilometer, Follower, Lernstunden).\n\nHEUTE: ${today()}\nNORDSTERN: ${(c.ns&&c.ns.title)||(c.res&&c.res.nordstern.titel)||'unbekannt'}\nBESTEHENDE MESSGRÖSSEN: ${JSON.stringify(ctx)}\n\nNACHRICHT: «${text.slice(0,3000)}»\n\nREGELN\n1. Nur tatsächlich erreichte Ist-Werte. NICHT: Wünsche, Pläne, Ziele, Schätzungen für die Zukunft, Preise von Dingen, Uhrzeiten, Datumsangaben, Alter, Telefonnummern, Werte anderer Personen.\n2. Passt ein Wert zu einer bestehenden Messgröße (gleiche Bedeutung), nutze deren id und rechne in deren Einheit um (15k → 15000). Sonst metrik_id leer und ein kurzer, allgemeiner Name.\n3. datum nur, wenn klar ein früherer Tag gemeint ist (gestern = ${addD(today(),-1)}), sonst leer.\n4. Höchstens 3 Werte. Im Zweifel: leere Liste.`;
+ let R;try{R=await aiStruct(p,MT_SCHEMA,{tier:'quick',max:6000,fallbackDefault:false,json:'{"werte":[{"metrik_id":"","name":"","einheit":"","wert":0,"richtung":"up","datum":"","beleg":""}]}'})}catch(e){MT.err=e;return}
+ const W=(Array.isArray(R&&R.werte)?R.werte:[]).slice(0,3);if(!W.length)return;const M=MTD(),added=[];
+ W.forEach(w=>{const v=+w.wert;if(!isFinite(v))return;const name=String(w.name||'').trim().slice(0,60);let m=M.list.find(x=>x.id===String(w.metrik_id))||(name&&M.list.find(x=>mtSame(x.name,name)));let created=false;
+  if(!m){if(!name)return;m={id:uid(),name,unit:String(w.einheit||'').trim().slice(0,14),dir:w.richtung==='down'?'down':'up',target:null,due:null,src:src||'chat',created:today(),points:[]};M.list.push(m);created=true}
+  const d=/^\d{4}-\d{2}-\d{2}$/.test(String(w.datum))&&w.datum<=today()&&diffD(today(),w.datum)<400?w.datum:today();const before=mtForecast(m);const pt=mtAdd(m,v,d,src||'chat',String(w.beleg||'').slice(0,60));const prev=pt.prev;delete pt.prev;added.push({m,pt,created,before,prev})});
+ if(!added.length)return;save();mtPaint();
+ added.forEach(({m,pt,created,before,prev})=>{const f=mtForecast(m);if(f.status==='reached'&&before.status!=='reached')setTimeout(()=>burst(innerWidth/2,innerHeight*.3,'#ffd60a',60),300);
+  capPush({kick:created?'Neue Messgröße':'Messwert erkannt',title:m.name+': '+mtFmt(pt.v,m.unit),sub:f.status==='few'||f.status==='empty'||f.status==='nogoal'?'ATLAS verfolgt das ab jetzt für dich.':mtStatus(f)+(mtLine(m,f)?' · '+mtLine(m,f):''),col:'#30d158',btn:'Rückgängig',act:()=>{const pv=prev;m.points=m.points.filter(p=>p.id!==pt.id);if(pv){delete pv.prev;m.points.push(pv)}if(created&&!m.points.length)MTD().list=MTD().list.filter(x=>x!==m);save();mtPaint()}})})}
+/* --- Fehlerprotokoll für die Verlässlichkeits-Kennzahl --- */
+function mtErr(msg){try{msg=String(msg||'').slice(0,160);if(!msg||/ResizeObserver|Script error|AbortError|aborted/i.test(msg))return;if(!Array.isArray(S.errs))S.errs=[];const t=today();if(S.errs.some(e=>e.d===t&&e.m===msg))return;S.errs.push({d:t,m:msg});S.errs=S.errs.slice(-40);save()}catch(e){}}
+window.addEventListener('error',e=>mtErr(e&&e.message));
+window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(r instanceof Error&&r.name!=='AbortError')mtErr(r.message)});
+try{window.__MT={MTD,mtParse,mtUnit,mtForecast,mtNsSync,mtWeek,mtDetect,mtMaybe,mtAdd,mtNs,mtKurs,mtCtx,MT}}catch(e){}
 
 const VIEWS={start:vStart,heute:vHeute,gespraech:vAtlas,plan:vPlan,einblicke:vEin,mehr:vMehr};
 function curView(){const k=(location.hash||'#start').slice(1);return k==='atlas'?'gespraech':(VIEWS[k]?k:'start')}
