@@ -103,7 +103,7 @@ function sttLive(){let ws=null,ctx=null,stream=null,node=null,src=null,finals=[]
 window.ATLAS_LIVE=sttLive;
 
 /* Export: Teilen-Menü (iOS: in Dateien sichern) */
-const downloads={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/plain'});const file=new File([blob],filename,{type:blob.type});
+const downloads={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':/\.ics$/.test(filename)?'text/calendar':'text/plain'});const file=new File([blob],filename,{type:blob.type});
 if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:filename});return{status:'saved'}}catch(e){throw err(e&&e.name==='AbortError'?'declined':'unavailable')}}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return{status:'saved'}}};
 
@@ -471,6 +471,49 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border
 .bscard .btn.sec{background:rgba(255,255,255,.12);color:#fff}
 .bscard .link{color:#d9a6ff;margin-top:8px}
 #sheet .bsit p{opacity:1;color:var(--label)}#sheet .bsit .bsw{color:var(--sec)}#sheet .bssev{color:#bf5af2}
+
+/* ---- Tages-Kreislauf ---- */
+.rthero{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 16px;margin-bottom:14px;color:#fff;box-shadow:0 18px 40px -24px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(255,255,255,.1)}
+.rthero.morn{background:radial-gradient(120% 90% at 100% 0%,rgba(255,170,60,.42),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(255,95,135,.25),transparent 60%),linear-gradient(165deg,#1d1730,#0b0a17)}
+.rthero.day{background:radial-gradient(120% 90% at 100% 0%,rgba(100,210,255,.3),transparent 55%),linear-gradient(165deg,#10203a,#070b16)}
+.rthero.eve{background:radial-gradient(120% 90% at 100% 0%,rgba(94,92,230,.45),transparent 58%),radial-gradient(90% 70% at 0% 100%,rgba(191,90,242,.25),transparent 60%),linear-gradient(165deg,#151233,#07061a)}
+.rthero>small,.rtfocus>small,.rtask>small,.rthint small,.rtq small,.rttmr small{display:block;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.rthero h2{margin:6px 0 8px!important;font-size:25px!important;line-height:30px!important;color:#fff;letter-spacing:-.3px;padding-right:52px}
+.rthero p{margin:0 0 10px;font-size:15px;line-height:1.45;color:rgba(235,235,245,.82)}
+.rtsun,.rtmoon{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%}
+.rtsun{background:radial-gradient(circle,#fff 0 12%,#ffd27a 22%,#ff9f0a 44%,rgba(255,159,10,0) 70%);animation:kpglow 4s ease-in-out infinite}
+.rthero.day .rtsun{background:radial-gradient(circle,#fff 0 12%,#9be7ff 24%,#64d2ff 44%,rgba(100,210,255,0) 70%)}
+.rtmoon{background:radial-gradient(circle at 38% 38%,#fff 0 18%,#d6d4ff 34%,rgba(94,92,230,.5) 56%,rgba(94,92,230,0) 72%);animation:kpglow 5s ease-in-out infinite}
+.rtsub{font-size:14.5px!important;opacity:.85}
+.rtfocus{margin:12px 0 4px;padding:14px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.rtfocus b{display:block;margin:6px 0 4px;font-size:19px;line-height:24px;color:#fff}.rtfocus p{font-size:14px!important;margin-bottom:8px!important}
+.rtfocus.done b{text-decoration:line-through;opacity:.6}
+.rtif{font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.9)}.rtif span{color:#ffd60a;font-weight:700}
+.rtgo{margin-top:6px;font-size:13.5px;color:rgba(235,235,245,.75)}
+.rtbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.rtbtns .btn{flex:1;min-height:42px;font-size:15px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.rtgold{background:linear-gradient(180deg,#ffd60a,#ffb300);color:#1a1300}
+.rtok{font-weight:700;color:#30d158;font-size:15px;padding:8px 0}
+.rthint{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(191,90,242,.16);font-size:14.5px;line-height:1.45}.rthint small{color:#d9a6ff!important;margin-bottom:3px}
+.rtq{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.07);color:#fff;font-size:15px;line-height:1.4}
+.rtplay.on{background:rgba(255,214,10,.22)!important;color:#ffd60a!important}
+.rtwave{display:flex;gap:4px;align-items:flex-end;height:26px;margin:10px 0 4px}.rtwave i{width:4px;border-radius:2px;background:#ffd60a;animation:rtw 1s ease-in-out infinite}.rtwave i:nth-child(2){animation-delay:.12s}.rtwave i:nth-child(3){animation-delay:.24s}.rtwave i:nth-child(4){animation-delay:.36s}.rtwave i:nth-child(5){animation-delay:.48s}
+.rtwave.sm{display:inline-flex;height:14px;margin:0}.rtwave.sm i{width:3px}
+@keyframes rtw{0%,100%{height:20%}50%{height:100%}}
+.btn.rtbig{width:100%;min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#7d7aff,#5e5ce6);color:#fff;margin-top:4px}
+.rttmr{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.08)}.rttmr b{display:block;font-size:16px;margin-top:3px;color:#fff}.rttmr span{display:block;font-size:13.5px;margin-top:3px;opacity:.75}
+.rttmr.light{background:var(--fill)}.rttmr.light b{color:var(--label)}.rttmr.light small{color:var(--sec)!important}
+.rtask{border-radius:20px;padding:14px 16px;margin-bottom:14px;background:var(--card);box-shadow:var(--shadow)}.rtask small{color:var(--orange)!important}.rtask b{display:block;font-size:16px;margin:4px 0 2px}.rtask p{margin:0 0 10px;color:var(--sec);font-size:14.5px}
+.rtchips{display:flex;flex-wrap:wrap;gap:8px}.rtchips+.rtchips{margin-top:8px}.rtchips button{min-height:36px;padding:0 14px;border-radius:18px;background:var(--fill);color:var(--label);font-size:15px}.rtchips button:first-child{background:var(--blue);color:#fff}.rtwhy button:first-child{background:var(--fill);color:var(--label)}
+.rvlist{padding:12px 14px;border-radius:16px;background:var(--fill);font-size:14.5px;line-height:1.5;margin-bottom:14px}.rvlist small{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--sec);margin-bottom:4px}
+.rvmic{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 12px}
+.rvbtn{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#8f8cff,#5e5ce6 60%,#3f3db8);box-shadow:0 0 0 calc(var(--lv,0)*16px + 6px) rgba(94,92,230,.22),0 14px 30px -12px rgba(94,92,230,.8);transition:box-shadow .08s linear}
+.rvbtn.on{background:radial-gradient(circle at 35% 30%,#ff7aa0,#ff375f 60%,#c21d45);box-shadow:0 0 0 calc(var(--lv,0)*18px + 6px) rgba(255,55,95,.25)}
+.rvst{font-size:14px;color:var(--sec)}.rvtx{min-height:120px;font-size:16px;line-height:1.45}
+.rvbusy{text-align:center;padding:16px 0}.rvbusy b{display:block;margin-top:6px}
+.rvsum h3{margin:0 0 10px;font-size:22px}.rvd{font-size:16px;margin:6px 0;color:var(--green)}.rvo{font-size:16px;margin:6px 0;color:var(--sec)}.rvo small{font-size:13.5px}
+.rvhl{margin:12px 0 0;font-size:15px}.rvhl small{display:block;font-size:12px;font-weight:700;color:var(--sec);text-transform:uppercase;letter-spacing:.05em}
+.rvrf{margin:12px 0 0;font-size:15.5px;line-height:1.5}
+.rvsum.fresh>*{animation:kpin .5s cubic-bezier(.2,1,.3,1) both}.rvsum.fresh>*:nth-child(2){animation-delay:.08s}.rvsum.fresh>*:nth-child(3){animation-delay:.16s}.rvsum.fresh>*:nth-child(n+4){animation-delay:.24s}
 @media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 html.sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
 </style>
@@ -583,7 +626,7 @@ function vHeute(){const t=today(),c=checkOn(t),cp=capacity(),cs=consistency(),e7
 const back=S.lastSeen&&diffD(t,S.lastSeen)>=3&&!S.pause.on;
 const goals=S.week.goals.filter(g=>g.t);const open=goals.filter(g=>!g.d);
 let h=`<div class="lt" style="position:relative;padding-right:52px"><div class="d">${esc(dateLine())}</div><h1>${esc(greet())}${S.name?', '+esc(S.name):''}</h1><a class="mav" href="#mehr" aria-label="Mehr" style="position:absolute;right:4px;top:22px">${esc((S.name||'Du').charAt(0).toUpperCase())}</a></div>`;
-h+=kpToday();h+=bsToday();setTimeout(kpAuto,1500);setTimeout(()=>bsAuto(false),2500);
+h+=rtHero();if(!CP().res)h+=kpToday();h+=bsToday();h+=rtBackup();setTimeout(kpAuto,1500);setTimeout(()=>bsAuto(false),2500);setTimeout(rtAuto,700);
 if(safety())h+=`<div class="banner red">${IC.life.replace('<svg','<svg width="26" height="26" style="color:var(--red);flex:none"')}<div><b>Die letzten Tage waren schwer.</b><p>Du musst das nicht allein tragen. TelefonSeelsorge, kostenfrei und rund um die Uhr: 0800 111 0 111, 0800 111 0 222 oder 116 123. Im Notfall: 112.</p></div></div>`;
 if(S.pause.on)h+=`<div class="banner orange">${IC.pause.replace('<svg','<svg width="24" height="24" style="color:var(--orange);flex:none"')}<div><b>Pausenmodus seit ${esc(new Date(S.pause.from+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'}))}</b><p>Deine Konstanz läuft nicht weiter. Erhol dich gut.</p><button class="link" data-act="unpause">Pause beenden</button></div></div>`;
 else if(back)h+=`<div class="banner blue">${IC.flag.replace('<svg','<svg width="24" height="24" style="color:var(--blue);flex:none"')}<div><b>Willkommen zurück.</b><p>${diffD(t,S.lastSeen)} Tage Pause sind kein Scheitern. Heute ist ein neuer Start – ein Check-in reicht.</p></div></div>`;
@@ -665,7 +708,7 @@ $('xd').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)
 const TYPES={identitaet:['Identität','#64d2ff'],arbeit:['Arbeit','#c69c6d'],ort:['Ort','#66d4cf'],ziel:['Ziel','#0a84ff'],gewohnheit:['Gewohnheit','#30d158'],person:['Person','#ff375f'],wert:['Wert','#5e5ce6'],vorliebe:['Vorliebe','#40c8e0'],faehigkeit:['Fähigkeit','#7d7aff'],erfahrung:['Erfahrung','#da8fff'],gefuehl:['Gefühl','#ff6482'],sorge:['Sorge','#ff9f0a'],entscheidung:['Entscheidung','#bf5af2'],termin:['Termin','#ff453a'],erfolg:['Erfolg','#ffd60a'],idee:['Idee','#63e6e2'],fakt:['Fakt','#98989d']};
 const tName=t=>(TYPES[t]||TYPES.fakt)[0],tCol=t=>(TYPES[t]||TYPES.fakt)[1];
 let sample=null,tts=null,dict=null,hist=[],busy=false,base='',aiChecked=false,ctl=null,speakEl=null,speakTxt='';
-const CMDS=[['Lern mich kennen','Lern mich kennen: Stell mir nacheinander kurze Fragen zu meinen Zielen, wichtigen Menschen, Gewohnheiten und Sorgen. Immer nur eine Frage.'],['Briefing','Gib mir mein Briefing für heute.'],['Wochenreview','Starte das Wochenreview.'],['Woche planen','Hilf mir, die Woche zu planen: höchstens so viele Ziele wie meine Kapazität, jedes mit Wenn-Dann-Plan.'],['Entscheidung','Entscheidung: '],['Gerücht prüfen','Gerücht prüfen: ']];
+const CMDS=[['Lern mich kennen','Lern mich kennen: Stell mir nacheinander kurze Fragen zu meinen Zielen, wichtigen Menschen, Gewohnheiten und Sorgen. Immer nur eine Frage.'],['Briefing','Gib mir mein Briefing für heute.'],['Wochenreview','Starte das Wochenreview.'],['Woche planen','Hilf mir, die Woche zu planen: höchstens so viele Ziele wie meine Kapazität, jedes mit Wenn-Dann-Plan.'],['Entscheidung','Entscheidung: ']];
 
 /* ---- Ton ---- */
 let AC=null;
@@ -1277,9 +1320,9 @@ let h=`<div class="lt"><div class="d">Werkzeuge & Einstellungen</div><h1>Mehr</h
 <button class="row" data-act="exp"><div class="ic" style="background:var(--blue)">${IC.down}</div><div class="tx">Sicherung exportieren<small>${S.set.lastExport?'Letzte Sicherung: '+esc(new Date(S.set.lastExport+'T12:00').toLocaleDateString('de-DE')):'Noch keine Sicherung – empfohlen'}</small></div>${CHEV}</button>
 <button class="row" data-act="wipe"><div class="ic" style="background:var(--red)">${IC.trash}</div><div class="tx" style="color:var(--red)">Alle Daten löschen</div></button></div>
 <div class="rows"><button class="row" data-act="help"><div class="ic" style="background:var(--pink)">${IC.life}</div><div class="tx">Hilfe in Krisen</div>${CHEV}</button>
-<button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">3.0</span>${CHEV}</button>
+<button class="row" data-act="about"><div class="ic" style="background:#8e8e93">${IC.info}</div><div class="tx">Über ATLAS</div><span class="val">5.2</span>${CHEV}</button>
 <button class="row" data-act="onb"><div class="ic" style="background:var(--blue)">${IC.flag}</div><div class="tx">Einrichtung wiederholen</div>${CHEV}</button></div>
-<p class="foot">ATLAS Web-App 5.1 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
+<p class="foot">ATLAS Web-App 5.2 · Deine Daten liegen nur auf diesem iPhone. Exportiere regelmäßig eine Sicherung. Antworten stammen von Claude über deinen API-Schlüssel und ersetzen keine Fachberatung.</p>`;$('v-mehr').innerHTML=h}
 $('v-mehr').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
 if(a==='sound'){S.set.sound=!S.set.sound;save();vMehr();return}
 if(a==='pause'){if(S.pause.on){S.pauses.push({from:S.pause.from,to:addD(today(),-1)});S.pause={on:false,from:''}}else S.pause={on:true,from:today()};save();renderAll()}
@@ -1436,7 +1479,7 @@ function kpRunHtml(){return `<section class="kprun" aria-live="polite"><div clas
 function kpPaintRun(){const el=document.querySelector('.kprun ol');if(!el)return;el.querySelectorAll('li').forEach((li,i)=>li.className=i<KP.stage?'ok':i===KP.stage?'now':'')}
 function kpHtml(){const c=CP(),r=c.res,N=S.kg.nodes.length;let h='';
  if(KP.running)return kpRunHtml();
- if(KP.err)h+=`<div class="banner orange"><div><b>Analyse nicht abgeschlossen</b><p>${esc(kpErrText(KP.err))}</p>${KP.trail&&KP.trail.length?`<details class="kptr"><summary>Technische Details</summary><div>ATLAS 5.1</div>${KP.trail.map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}<button class="link" type="button" data-kpr="1">Erneut versuchen</button></div></div>`;
+ if(KP.err)h+=`<div class="banner orange"><div><b>Analyse nicht abgeschlossen</b><p>${esc(kpErrText(KP.err))}</p>${KP.trail&&KP.trail.length?`<details class="kptr"><summary>Technische Details</summary><div>ATLAS 5.2</div>${KP.trail.map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}<button class="link" type="button" data-kpr="1">Erneut versuchen</button></div></div>`;
  if(!r){if(N<5)return h+`<section class="kpempty"><div class="kpstar kpbig"></div><h3>Dein Kompass erwacht</h3><p>ATLAS kennt erst ${N} ${N===1?'Detail':'Details'} über dich. Ab 5 Details erkennt er dein wichtigstes Ziel und leitet deine nächsten Schritte ab.</p><button class="btn" type="button" data-kpchat="Was ist gerade das größte Ziel in meinem Leben, und warum? Frag mich gezielt danach.">Mit ATLAS darüber sprechen</button></section>`;
   return h+`<section class="kpempty"><div class="kpstar kpbig"></div><h3>Bereit für deinen Kompass</h3><p>ATLAS kennt ${N} Details und ${S.kg.links.length} Verknüpfungen. Er erkennt daraus dein wichtigstes Ziel, deinen größten Engpass und die Schritte mit der stärksten Wirkung.</p><button class="btn" type="button" data-kpr="1">Kompass berechnen</button><p class="foot" style="margin-top:10px">Etwa 20–40 Sekunden · ca. 0,04 $</p></section>`}
  const ns=r.nordstern,conf=c.ns&&c.ns.confirmed,title=conf?c.ns.title:ns.titel;
@@ -1570,6 +1613,124 @@ function bsPaint(){try{const v=curView();if(v==='heute')vHeute();else if(v==='pl
 document.addEventListener('click',e=>{const t=e.target.closest('[data-bs],[data-bsopen],[data-bsx]');if(!t||t.closest('#sheet'))return;e.preventDefault();e.stopPropagation();acUnlock();if(t.dataset.bs){bsAct(t.dataset.bs,t.dataset.id);return}if(t.dataset.bsx){bsSheet(t.dataset.bsx);return}bsSheet()},true);
 function bsSys(){const A=bsAll().slice(0,3);if(!A.length)return'';return `\nOFFENE BLINDE FLECKEN (sprich höchstens einen an, nur wenn es zum Gespräch passt, einfühlsam und als Frage, nicht in jeder Antwort):\n${A.map(x=>'- '+x.titel+': '+x.beob).join('\n')}`}
 try{window.__BS={BS,bsAll,bsScan,bsLocal,BSD}}catch(e){}
+
+
+/* ================= TAGES-KREISLAUF: Morgenbriefing · Tagesfokus · Abendreview · Nachfrage ================= */
+const RT={brief:false,rev:false,speaking:false,rec:null,recOn:false,base:'',revRes:null};
+function RTD(){if(!S.rit||typeof S.rit!=='object')S.rit={};const r=S.rit;r.rev=r.rev||{};r.obst=r.obst||[];r.ask=r.ask||{};r.fhist=r.fhist||{};return r}
+function rtRemember(f){if(!f||!f.titel)return;const r=RTD(),t=today();const o=r.fhist[t];if(o&&o.titel===f.titel)return;r.fhist[t]={titel:f.titel,schritt_id:f.schritt_id||''};const k=Object.keys(r.fhist).sort();while(k.length>40)delete r.fhist[k.shift()];save()}
+function rtPhase(){if(window.__RTPHASE)return window.__RTPHASE;const h=new Date().getHours();return h<11?'morgen':h>=17?'abend':'tag'}
+const RT_WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+/* --- Fokus des Tages: Plan von gestern Abend > Briefing > Kompass --- */
+function rtFocus(){const r=RTD(),t=today();if(r.tmr&&r.tmr.d===t&&r.tmr.step&&r.tmr.step.titel)return Object.assign({src:'review'},r.tmr.step);if(r.brief&&r.brief.d===t&&r.brief.data&&r.brief.data.fokus&&r.brief.data.fokus.titel)return Object.assign({src:'brief'},r.brief.data.fokus);const x=typeof kpNext==='function'?kpNext():null;return x?{src:'kompass',titel:x.titel,warum:x.warum,wenn:x.wenn,dann:x.dann,einstieg:x.einstieg,schritt_id:x.id}:null}
+function rtFocusDone(){const f=rtFocus();if(!f)return false;const c=CP();if(f.schritt_id&&c.fb[f.schritt_id]&&c.fb[f.schritt_id].s==='done')return true;const r=RTD();return !!(r.fdone&&r.fdone.d===today()&&r.fdone.t===f.titel)}
+/* --- Morgenbriefing --- */
+const RT_BS={type:'object',additionalProperties:false,properties:{begruessung:{type:'string',description:'kurz, persönlich, mit Namen'},gestern:{type:'string',description:'ein Satz zu gestern oder leer'},fokus:{type:'object',additionalProperties:false,properties:{titel:{type:'string'},warum:{type:'string'},wenn:{type:'string',description:'Auslöser ohne das Wort Wenn'},dann:{type:'string',description:'ohne das Wort dann'},einstieg:{type:'string'},schritt_id:{type:'string',description:'ID aus kompassSchritte oder leer'}},required:['titel','warum','wenn','dann','einstieg','schritt_id']},hinweis:{type:'string',description:'eine nicht offensichtliche Erkenntnis aus seinen Daten'},frage:{type:'string',description:'eine Frage für den Tag'},sprechtext:{type:'string',description:'60 bis 90 Wörter, natürlich gesprochen, ohne Aufzählungszeichen'}},required:['begruessung','gestern','fokus','hinweis','frage','sprechtext']};
+function rtCtx(){const c=CP(),r=RTD(),t=today(),y=addD(t,-1);const steps=typeof kpOpen==='function'?kpOpen().slice(0,6).map(x=>({id:x.id,titel:x.titel,horizont:x.horizont,wenn:x.wenn,dann:x.dann,einstieg:x.einstieg,warum:x.warum})):[];
+ const nd=nextDeadline();const e7=avgE(7),e0=avgE(7,7);
+ return{name:S.name||'',heute:t,wochentag:RT_WD[new Date().getDay()],nordstern:(c.ns&&c.ns.title)||(c.res&&c.res.nordstern.titel)||null,engpass:c.res?c.res.lage.engpass.t:null,kompassSchritte:steps,wochenziele:S.week.goals.filter(g=>g.t&&!g.d).map(g=>({t:g.t,wenn:g.wenn,dann:g.dann})),
+  geplantVonGesternAbend:r.tmr&&r.tmr.d===t?r.tmr.step:null,gestern:r.rev[y]?{erledigt:r.rev[y].res&&r.rev[y].res.done,offen:r.rev[y].res&&r.rev[y].res.open,highlight:r.rev[y].res&&r.rev[y].res.highlight}:null,
+  hindernisse:r.obst.slice(-8),blindeFlecken:typeof bsAll==='function'?bsAll().slice(0,3).map(x=>x.titel+': '+x.beob):[],energie7:e7.n?Math.round(e7.a*10)/10:null,energieVorwoche:e0.n?Math.round(e0.a*10)/10:null,checkins:S.checks.slice(-7).map(x=>({d:x.d,e:x.e})),naechsteFrist:nd?{d:nd.d,was:nd.l,inTagen:diffD(nd.d,t)}:null}}
+function rtBriefLocal(){const f=rtFocus();const bs=typeof bsAll==='function'?bsAll()[0]:null;const nd=nextDeadline();const nm=S.name?', '+S.name:'';
+ const fok=f||{titel:'Erzähl ATLAS heute eine Sache, die dich voranbringt',warum:'Je mehr ATLAS weiß, desto genauer wird dein Kompass.',wenn:'nach dem ersten Kaffee',dann:'zwei Minuten mit ATLAS sprechen',einstieg:'Mikrofon antippen',schritt_id:''};
+ const hin=bs?bs.titel+'. '+bs.beob:(nd?'In '+diffD(nd.d,today())+' Tagen: '+nd.l+'.':'');
+ return{begruessung:greet()+nm+'.',gestern:'',fokus:fok,hinweis:hin,frage:'Was ist heute die eine Sache, die den Tag gewinnt?',sprechtext:greet()+nm+'. Heute zählt vor allem eins: '+fok.titel+'. '+(fok.einstieg?'Fang klein an: '+fok.einstieg+'. ':'')+(hin?'Und behalte im Blick: '+hin:''),local:true}}
+async function rtBrief(force){const r=RTD(),t=today();if(RT.brief)return;if(!force&&r.brief&&r.brief.d===t&&!r.brief.data.local)return;
+ if(!sample||typeof sample!=='function'||S.kg.nodes.length<3){r.brief={d:t,data:rtBriefLocal(),at:Date.now()};save();rtPaint();return}
+ RT.brief=true;rtPaint();
+ try{const p=`Du bist ATLAS, das zweite Gehirn des Nutzers, und hältst sein Morgenbriefing: kurz, klar, persönlich, wie ein exzellenter Stabschef. Ziel: In 30 Sekunden weiß er, was heute zählt.\n\nDATEN:\n${JSON.stringify(rtCtx())}\n\nREGELN\n1. Genau EIN Fokus für heute. Priorität: geplantVonGesternAbend, sonst der wirkungsvollste kompassSchritt, der heute machbar ist (Energie beachten). schritt_id = dessen ID, sonst leer.\n2. "hinweis": eine nicht offensichtliche, belegbare Erkenntnis (Muster, blinder Fleck, Frist) – keine Floskel.\n3. "gestern": nur wenn Daten zu gestern da sind, sonst leer. Offenes von gestern ruhig ansprechen, ohne Vorwurf.\n4. "sprechtext": 60–90 Wörter, so formuliert, dass es vorgelesen natürlich klingt; enthält Fokus, Einstieg und Hinweis.\n5. Nur seine Daten, nichts erfinden. Deutsch, per du.`;
+  let d=null;try{if(typeof sample.structured==='function')d=await sample.structured(p,RT_BS,{modelTier:'quick',max_tokens:1500})}catch(e){if(e&&['auth','no_key','rate_limited'].includes(e.code))throw e}
+  if(!d)d=await sample.json(p+'\n\nAntworte nur mit JSON nach diesem Muster: {"begruessung":"","gestern":"","fokus":{"titel":"","warum":"","wenn":"","dann":"","einstieg":"","schritt_id":""},"hinweis":"","frage":"","sprechtext":""}',{modelTier:'quick',max_tokens:1500});
+  const s=(v,m)=>String(v==null?'':v).trim().slice(0,m);const f=d.fokus||{};const ids=new Set((CP().res?CP().res.schritte:[]).map(x=>x.id));
+  const data={begruessung:s(d.begruessung,120),gestern:s(d.gestern,240),fokus:{titel:s(f.titel,100),warum:s(f.warum,240),wenn:s(f.wenn,120).replace(/^wenn\s+/i,''),dann:s(f.dann,140).replace(/^dann\s+/i,''),einstieg:s(f.einstieg,140),schritt_id:ids.has(String(f.schritt_id))?String(f.schritt_id):''},hinweis:s(d.hinweis,260),frage:s(d.frage,200),sprechtext:s(d.sprechtext,900)};
+  if(!data.fokus.titel)data.fokus=rtBriefLocal().fokus;r.brief={d:t,data,at:Date.now()};save()}
+ catch(e){if(!r.brief||r.brief.d!==t){r.brief={d:t,data:rtBriefLocal(),at:Date.now()};save()}}
+ RT.brief=false;rtPaint()}
+async function rtSpeak(text,btn){if(!tts){toast('Vorlesen ist hier nicht verfügbar');return}if(RT.speaking){try{tts.stop()}catch(e){}RT.speaking=false;rtPaint();return}acUnlock();RT.speaking=true;rtPaint();try{await tts.speak(String(text).slice(0,1500),{voice:'rounded'})}catch(e){}RT.speaking=false;rtPaint()}
+/* --- Nachfrage zu gestern --- */
+function rtYesterday(){const r=RTD(),t=today(),y=addD(t,-1);if(r.rev[y]||r.ask[y])return null;const b=(r.fhist&&r.fhist[y])||(r.brief&&r.brief.d===y?r.brief.data.fokus:(r.tmr&&r.tmr.d===y?r.tmr.step:null));if(!b||!b.titel)return null;const c=CP();if(b.schritt_id&&c.fb[b.schritt_id])return null;if(r.fdone&&r.fdone.d===y)return null;return b}
+/* --- Darstellung in „Heute“ --- */
+function rtFocusHtml(f,big){if(!f)return'';const done=rtFocusDone();return `<div class="rtfocus${done?' done':''}"><small>Heute zählt</small><b>${esc(f.titel)}</b>${f.warum?`<p>${esc(f.warum)}</p>`:''}${f.wenn||f.dann?`<div class="rtif"><span>Wenn</span> ${esc(f.wenn||'…')} <span>dann</span> ${esc(f.dann||f.titel)}</div>`:''}${f.einstieg&&!done?`<div class="rtgo">Zwei-Minuten-Start: ${esc(f.einstieg)}</div>`:''}
+ <div class="rtbtns">${done?'<span class="rtok">✓ Erledigt</span>':`<button class="btn rtgold" type="button" data-rt="fdone">Erledigt</button><button class="btn sec dark" type="button" data-rt="cal">In den Kalender</button>`}</div></div>`}
+function rtHero(){const r=RTD(),t=today(),ph=rtPhase();const b=r.brief&&r.brief.d===t?r.brief.data:null;const f=rtFocus();rtRemember(f);const rv=r.rev[t];let h='';
+ const y=rtYesterday();if(y)h+=`<section class="rtask"><small>Kurze Nachfrage</small><b>Gestern war dein Fokus: ${esc(y.titel)}</b><p>Hat es geklappt?</p><div class="rtchips"><button type="button" data-rt="yes">Ja, erledigt</button><button type="button" data-rt="no">Nein</button></div><div class="rtchips rtwhy" hidden>${['Keine Zeit','Keine Energie','Unklar, wie','Nicht mehr wichtig','Etwas kam dazwischen'].map(x=>`<button type="button" data-rt="why" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></section>`;
+ if(ph==='abend'&&!rv){h+=`<section class="rthero eve"><div class="rtmoon"></div><small>Abendreview · 60 Sekunden</small><h2>Wie war dein Tag${S.name?', '+esc(S.name):''}?</h2><p>Erzähl einfach frei. ATLAS hakt ab, was du geschafft hast, erkennt, was dich gebremst hat, und legt deinen ersten Schritt für morgen fest.</p><button class="btn rtbig" type="button" data-rt="review"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Abendreview starten</button></section>`;if(f)h+=`<section class="rthero day">${rtFocusHtml(f)}</section>`;return h}
+ if(rv&&rv.res){const R=rv.res;h+=`<section class="rthero eve"><div class="rtmoon"></div><small>Tagesbilanz</small><h2>${R.done.length?R.done.length+(R.done.length===1?' Sache':' Sachen')+' geschafft':'Tag festgehalten'}</h2>${R.reflexion?`<p>${esc(R.reflexion)}</p>`:''}${r.tmr&&r.tmr.d===addD(t,1)?`<div class="rttmr"><small>Morgen zuerst</small><b>${esc(r.tmr.step.titel)}</b></div>`:''}<div class="rtbtns"><button class="btn sec dark" type="button" data-rt="revshow">Details</button>${R.sprechtext?`<button class="btn sec dark" type="button" data-rt="revspeak">${RT.speaking?'Stopp':'Vorlesen'}</button>`:''}</div></section>`;return h}
+ /* Morgen/Tag: Briefing + Fokus */
+ h+=`<section class="rthero ${ph==='morgen'?'morn':'day'}"><div class="rtsun"></div><small>${ph==='morgen'?'Morgenbriefing':'Dein Tag'} · ${esc(RT_WD[new Date().getDay()])}</small>`;
+ if(RT.brief&&!b)h+=`<h2>ATLAS bereitet deinen Tag vor …</h2><div class="rtwave"><i></i><i></i><i></i><i></i><i></i></div>`;
+ else if(b){h+=`<h2>${ph==='morgen'?'Dein Tag in 30 Sekunden':'Dein Fokus für heute'}</h2>${b.gestern?`<p class="rtsub">${esc(b.gestern)}</p>`:''}${rtFocusHtml(b.fokus&&b.fokus.titel?(f||b.fokus):f)}${b.hinweis?`<div class="rthint"><small>Hinweis von ATLAS</small>${esc(b.hinweis)}</div>`:''}${b.frage?`<button class="rtq" type="button" data-rt="q" data-v="${esc(b.frage)}"><small>Frage für heute</small>${esc(b.frage)}</button>`:''}
+  <div class="rtbtns"><button class="btn sec dark rtplay${RT.speaking?' on':''}" type="button" data-rt="speak">${RT.speaking?'<span class="rtwave sm"><i></i><i></i><i></i></span>Stopp':'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>Briefing anhören'}</button><button class="btn sec dark" type="button" data-rt="rebrief" aria-label="Briefing neu erstellen">Neu</button></div>`}
+ else h+=`<h2>${esc(greet())}${S.name?', '+esc(S.name):''}</h2>${rtFocusHtml(f)}`;
+ h+='</section>';return h}
+function rtPaint(){try{if(curView()==='heute')vHeute()}catch(e){}}
+function rtAuto(){const r=RTD(),t=today();if(rtPhase()!=='abend'&&(!r.brief||r.brief.d!==t||(r.brief.data&&r.brief.data.local&&sample)))rtBrief(false)}
+/* --- Kalender (.ics) --- */
+function rtIcs(title,desc,start,mins){const p=n=>String(n).padStart(2,'0');const f=d=>d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'T'+p(d.getUTCHours())+p(d.getUTCMinutes())+'00Z';const e=new Date(start.getTime()+mins*60000);const esc2=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ATLAS//Life OS//DE','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+uid()+'@atlas','DTSTAMP:'+f(new Date()),'DTSTART:'+f(start),'DTEND:'+f(e),'SUMMARY:'+esc2('ATLAS: '+title),'DESCRIPTION:'+esc2(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(title),'TRIGGER:-PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+function rtCalSheet(){const f=rtFocus();if(!f)return;const n=new Date();let d=new Date(n);d.setMinutes(0,0,0);d.setHours(d.getHours()+1);if(d.getHours()>21||d.getHours()<7){d=new Date(n);d.setDate(d.getDate()+(n.getHours()>=7?1:0));d.setHours(9,0,0,0)}
+ const loc=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+ sheet('In den Kalender',`<p class="muted" style="margin-top:0">ATLAS legt dir einen Termin mit Erinnerung an – dein Wenn-dann-Plan als feste Zeit.</p><section class="card"><b>${esc(f.titel)}</b>${f.einstieg?`<p class="muted" style="margin:6px 0 0">Start: ${esc(f.einstieg)}</p>`:''}</section><label class="lbl" for="rtwhen">Wann?</label><input class="in" id="rtwhen" type="datetime-local" value="${loc}"><label class="lbl" for="rtdur">Dauer</label><select class="in" id="rtdur"><option value="15">15 Minuten</option><option value="30" selected>30 Minuten</option><option value="60">1 Stunde</option><option value="90">90 Minuten</option></select>`,async()=>{const v=$('rtwhen').value;const st=v?new Date(v):d;const ics=rtIcs(f.titel,[f.warum,f.wenn?('Wenn '+f.wenn+', dann '+(f.dann||f.titel)+'.'):'',f.einstieg?('Start: '+f.einstieg):''].filter(Boolean).join('\n'),st,+$('rtdur').value||30);
+  const dl=await cuse('downloads');if(!dl){toast('Kalender-Export ist hier nicht verfügbar');return}try{await dl.save({filename:'ATLAS-'+today()+'.ics',data:ics});closeSheet();toast('Termin erstellt – in Kalender übernehmen')}catch(x){if(x&&x.code!=='declined')toast('Export nicht möglich')}},'Termin erstellen')}
+/* --- Abendreview --- */
+function rtCommit(){const t=today(),c=CP(),out=[];let k=1;const f=rtFocus();if(f&&f.titel)out.push({id:'c'+k++,t:f.titel,kind:'fokus',ref:f.schritt_id||''});
+ (typeof kpOpen==='function'?kpOpen():[]).filter(x=>x.horizont==='heute'&&(!f||x.id!==f.schritt_id)).slice(0,3).forEach(x=>out.push({id:'c'+k++,t:x.titel,kind:'kompass',ref:x.id}));
+ S.week.goals.filter(g=>g.t&&!g.d).slice(0,4).forEach(g=>out.push({id:'c'+k++,t:g.t,kind:'woche',ref:g.id}));
+ const ch=checkOn(t);if(ch&&ch.o&&!out.some(o=>o.t===ch.o))out.push({id:'c'+k++,t:ch.o,kind:'one',ref:''});return out}
+function rtReview(){const C=rtCommit();RT.revRes=null;RT.base='';
+ sheet('Abendreview',`<div class="rvwrap"><p class="muted" style="margin-top:0">Erzähl frei, so lange du willst: Was hast du geschafft, was nicht, was hat dich gebremst, wie fühlst du dich? ATLAS macht den Rest.</p>${C.length?`<div class="rvlist"><small>Heute vorgenommen</small>${C.map(x=>`<div>• ${esc(x.t)}</div>`).join('')}</div>`:''}
+ <div class="rvmic"><button type="button" class="rvbtn" id="rvbtn" data-rv="mic" aria-label="Aufnahme starten"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div class="rvst" id="rvst">${window.ATLAS_STT&&ATLAS_STT.key()?'Tippen und sprechen':'Tippe hinein und nutze das Mikrofon deiner Tastatur'}</div></div>
+ <textarea class="in rvtx" id="rvtx" rows="5" placeholder="Heute habe ich …"></textarea></div><div id="rvres"></div>`,()=>{(async()=>{await rtRevStop();const tx=($('rvtx').value||'').trim();if(tx.length<8){toast('Erzähl ATLAS noch ein bisschen mehr');return}await rtRevRun(tx,C)})();return false},'Auswerten');
+ shClick=e=>{const b=e.target.closest('[data-rv],[data-kpn]');if(!b)return;if(b.dataset.rv==='mic')rtRevMic();if(b.dataset.rv==='speak'&&RT.revRes)rtSpeak(RT.revRes.sprechtext);if(b.dataset.rv==='close'){closeSheet()}}}
+async function rtRevMic(){const btn=$('rvbtn'),st=$('rvst'),tx=$('rvtx');if(!btn)return;if(RT.recOn){await rtRevStop();return}
+ if(!(window.ATLAS_STT&&ATLAS_STT.key())){tx.focus();st.textContent='Tippe unten rechts auf das Mikrofon deiner Tastatur';return}
+ acUnlock();try{if(tts)tts.stop()}catch(e){}RT.base=tx.value.trim();const rec=window.ATLAS_LIVE();RT.rec=rec;RT.recOn=true;btn.classList.add('on');st.textContent='Ich höre zu …';tx.readOnly=true;
+ try{await rec.start({text:t=>{tx.value=(RT.base?RT.base+' ':'')+t;tx.scrollTop=tx.scrollHeight},level:v=>btn.style.setProperty('--lv',Math.min(1,v*9).toFixed(2)),state:s=>{if(s==='idle'&&RT.rec===rec&&RT.recOn)rtRevStop()}})}
+ catch(e){RT.recOn=false;RT.rec=null;btn.classList.remove('on');tx.readOnly=false;st.textContent=e&&e.code==='auth'?'Deepgram-Schlüssel prüfen (Mehr → Spracherkennung)':e&&e.code==='not_granted'?'Mikrofon nicht erlaubt':'Live-Sprache nicht erreichbar – nutze das Tastatur-Mikrofon';tx.focus()}}
+async function rtRevStop(){if(!RT.rec){RT.recOn=false;return}const rec=RT.rec;RT.rec=null;RT.recOn=false;const btn=$('rvbtn'),st=$('rvst'),tx=$('rvtx');if(st)st.textContent='Einen Moment …';const t=await rec.stop();if(tx){if(t)tx.value=(RT.base?RT.base+' ':'')+t;tx.readOnly=false}if(btn){btn.classList.remove('on');btn.style.removeProperty('--lv')}if(st)st.textContent='Weitersprechen oder auswerten'}
+const RT_RS={type:'object',additionalProperties:false,properties:{erledigt:{type:'array',items:{type:'string'},description:'IDs aus vorgenommen, die erledigt sind'},offen:{type:'array',items:{type:'object',additionalProperties:false,properties:{id:{type:'string'},grund:{type:'string',description:'Hindernis in wenigen Worten oder leer'}},required:['id','grund']}},energie:{type:'number',description:'1–10 geschätzt aus dem Bericht, 0 wenn unklar'},stimmung:{type:'number',description:'1–10 oder 0'},highlight:{type:'string'},reflexion:{type:'string',description:'2 Sätze: ehrlich, warm, mit einer Beobachtung'},morgen:{type:'object',additionalProperties:false,properties:{titel:{type:'string'},warum:{type:'string'},wenn:{type:'string'},dann:{type:'string'},einstieg:{type:'string'},schritt_id:{type:'string'}},required:['titel','warum','wenn','dann','einstieg','schritt_id']},sprechtext:{type:'string',description:'40–70 Wörter Rückmeldung zum Vorlesen'}},required:['erledigt','offen','energie','stimmung','highlight','reflexion','morgen','sprechtext']};
+async function rtRevRun(tx,C){const box=$('rvres');const ok=$('shOk');if(ok){ok.disabled=true;ok.textContent='Wertet aus …'}
+ if(box)box.innerHTML=`<div class="rvbusy"><div class="kporb"><i></i><i></i><i></i></div><b>ATLAS wertet deinen Tag aus</b></div>`;
+ let R=null;const ctx={heute:today(),nordstern:(CP().ns&&CP().ns.title)||null,vorgenommen:C.map(x=>({id:x.id,t:x.t})),kompassSchritte:(typeof kpOpen==='function'?kpOpen().slice(0,6).map(x=>({id:x.id,titel:x.titel,horizont:x.horizont})):[]),bericht:tx,hindernisseBisher:RTD().obst.slice(-6)};
+ const p=`Du bist ATLAS und wertest das Abendreview des Nutzers aus.\n\nDATEN:\n${JSON.stringify(ctx)}\n\nREGELN\n1. "erledigt": nur IDs aus vorgenommen, die laut Bericht eindeutig erledigt sind. Alles andere aus vorgenommen kommt in "offen", mit Hindernis, falls genannt.\n2. Energie und Stimmung nur schätzen, wenn der Bericht es hergibt, sonst 0.\n3. "reflexion": 2 Sätze, ehrlich und warm, mit einer konkreten Beobachtung (z. B. ein wiederkehrendes Hindernis).\n4. "morgen": genau EIN erster Schritt für morgen, klein und konkret; bevorzugt ein offener kompassSchritt (dann dessen ID als schritt_id) oder die Fortsetzung von etwas Offenem; berücksichtige das Hindernis.\n5. Nur aus seinem Bericht und den Daten, nichts erfinden. Deutsch, per du.`;
+ try{try{if(typeof sample.structured==='function')R=await sample.structured(p,RT_RS,{modelTier:'quick',max_tokens:1500})}catch(e){if(e&&['auth','no_key','rate_limited'].includes(e.code))throw e}
+  if(!R)R=await sample.json(p+'\n\nAntworte nur mit JSON: {"erledigt":[],"offen":[{"id":"","grund":""}],"energie":0,"stimmung":0,"highlight":"","reflexion":"","morgen":{"titel":"","warum":"","wenn":"","dann":"","einstieg":"","schritt_id":""},"sprechtext":""}',{modelTier:'quick',max_tokens:1500})}
+ catch(e){if(box)box.innerHTML=`<div class="banner orange"><div><b>Auswertung nicht möglich</b><p>${esc(typeof kpErrText==='function'?kpErrText(e):errStr(e))}</p></div></div>`;if(ok){ok.disabled=false;ok.textContent='Erneut auswerten'}return}
+ rtRevApply(tx,C,R)}
+function rtRevApply(tx,C,R){const r=RTD(),t=today(),c=CP();const s=(v,m)=>String(v==null?'':v).trim().slice(0,m);const byId=Object.fromEntries(C.map(x=>[x.id,x]));
+ const done=(Array.isArray(R.erledigt)?R.erledigt:[]).map(String).filter(id=>byId[id]);const open=(Array.isArray(R.offen)?R.offen:[]).filter(o=>o&&byId[o.id]&&!done.includes(o.id)).map(o=>({id:o.id,grund:s(o.grund,80)}));
+ done.forEach(id=>{const x=byId[id];if(x.kind==='woche'){const g=S.week.goals.find(q=>q.id===x.ref);if(g)g.d=true}if((x.kind==='kompass'||x.kind==='fokus')&&x.ref&&c.res&&c.res.schritte.some(q=>q.id===x.ref)&&!c.fb[x.ref]){c.fb[x.ref]={s:'done',at:t};c.hist.push({t:x.t,s:'done',at:t})}if(x.kind==='fokus')r.fdone={d:t,t:x.t};if(x.kind==='one'){const ch=checkOn(t);if(ch)ch.od=true}});
+ open.forEach(o=>{if(o.grund)r.obst.push({t:byId[o.id].t,grund:o.grund,at:t})});r.obst=r.obst.slice(-30);
+ const e=Math.round(+R.energie||0),m=Math.round(+R.stimmung||0);if(e>=1&&e<=10&&!checkOn(t)){S.checks=S.checks.concat({d:t,e:Math.max(2,Math.min(10,Math.round(e/2)*2)),o:'',b:'',od:null,src:'review'}).sort((x,y)=>x.d<y.d?-1:1)}
+ const mg=R.morgen||{};const ids=new Set(c.res?c.res.schritte.map(q=>q.id):[]);if(s(mg.titel,100))r.tmr={d:addD(t,1),step:{titel:s(mg.titel,100),warum:s(mg.warum,240),wenn:s(mg.wenn,120).replace(/^wenn\s+/i,''),dann:s(mg.dann,140).replace(/^dann\s+/i,''),einstieg:s(mg.einstieg,140),schritt_id:ids.has(String(mg.schritt_id))?String(mg.schritt_id):''}};
+ const res={done:done.map(id=>byId[id].t),open:open.map(o=>({t:byId[o.id].t,grund:o.grund})),energie:e,stimmung:m,highlight:s(R.highlight,200),reflexion:s(R.reflexion,400),sprechtext:s(R.sprechtext,700)};
+ r.rev[t]={text:tx.slice(0,4000),res,at:Date.now()};const keys=Object.keys(r.rev).sort();while(keys.length>60)delete r.rev[keys.shift()];save();RT.revRes=res;
+ /* Bericht ins Wissensnetz: wie eine Nachricht analysieren */
+ try{const msg={id:uid(),role:'user',content:'Abendreview: '+tx,show:'🌙 Abendreview: '+tx,marks:[],learned:[],an:'run',step:STEPS[0]};hist.push(msg);persistChat();runAnalysis(msg,1).then(()=>{persistChat()})}catch(x){}
+ rtRevShow(res,true);chime('learn');setTimeout(()=>{try{bsAuto(false)}catch(x){}},6000)}
+function rtRevShow(res,fresh){const html=`<section class="rvsum${fresh?' fresh':''}"><h3>${res.done.length?res.done.length+(res.done.length===1?' Sache geschafft':' Sachen geschafft'):'Dein Tag ist festgehalten'}</h3>${res.done.map(t=>`<div class="rvd">✓ ${esc(t)}</div>`).join('')}${res.open.map(o=>`<div class="rvo">○ ${esc(o.t)}${o.grund?` <small>– ${esc(o.grund)}</small>`:''}</div>`).join('')}${res.highlight?`<p class="rvhl"><small>Highlight</small>${esc(res.highlight)}</p>`:''}${res.reflexion?`<p class="rvrf">${esc(res.reflexion)}</p>`:''}${RTD().tmr&&RTD().tmr.d===addD(today(),1)?`<div class="rttmr light"><small>Morgen zuerst</small><b>${esc(RTD().tmr.step.titel)}</b>${RTD().tmr.step.einstieg?`<span>Start: ${esc(RTD().tmr.step.einstieg)}</span>`:''}</div>`:''}<div class="kpbtns">${res.sprechtext?'<button class="btn sec" type="button" data-rv="speak">Vorlesen</button>':''}<button class="btn" type="button" data-rv="close">Fertig</button></div></section>`;
+ if(fresh&&$('rvres')){$('rvres').innerHTML=html;const w=document.querySelector('.rvwrap');if(w)w.hidden=true;$('shOk').hidden=true;$('shX').textContent='Schließen';setTimeout(()=>{const el=document.querySelector('.rvsum');if(el){const b=el.getBoundingClientRect();if(res.done.length)burst(b.left+b.width/2,b.top+40,'#30d158',44)}},200)}
+ else{sheet('Tagesbilanz',html,null);shClick=e=>{const b=e.target.closest('[data-rv]');if(!b)return;if(b.dataset.rv==='speak')rtSpeak(res.sprechtext);if(b.dataset.rv==='close')closeSheet()}}}
+/* --- Klicks in „Heute“ --- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b||b.closest('#sheet'))return;e.preventDefault();e.stopPropagation();acUnlock();const a=b.dataset.rt,r=RTD(),t=today();
+ if(a==='speak'){const d=r.brief&&r.brief.d===t?r.brief.data:null;if(d)rtSpeak(d.sprechtext||(d.begruessung+' '+d.fokus.titel));return}
+ if(a==='rebrief'){rtBrief(true);return}
+ if(a==='review'){rtReview();return}
+ if(a==='revshow'){const v=r.rev[t];if(v&&v.res)rtRevShow(v.res,false);return}
+ if(a==='revspeak'){const v=r.rev[t];if(v&&v.res)rtSpeak(v.res.sprechtext);return}
+ if(a==='cal'){rtCalSheet();return}
+ if(a==='q'){location.hash='gespraech';setTimeout(()=>ask('Frage für heute aus meinem Briefing: „'+b.dataset.v+'“ – stell sie mir und hör mir zu.'),350);return}
+ if(a==='fdone'){const f=rtFocus();if(!f)return;r.fdone={d:t,t:f.titel};const c=CP();if(f.schritt_id&&c.res&&c.res.schritte.some(q=>q.id===f.schritt_id)&&!c.fb[f.schritt_id]){kpFeedback(f.schritt_id,'done',b)}else{const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top,'#ffd60a',36);chime('learn');toast('Stark – Fokus erledigt')}save();rtPaint();return}
+ const y=addD(t,-1);const yf=rtYesterday();
+ if(a==='yes'&&yf){r.ask[y]='done';r.fdone=r.fdone&&r.fdone.d===t?r.fdone:{d:y,t:yf.titel};const c=CP();if(yf.schritt_id&&c.res&&!c.fb[yf.schritt_id]){c.fb[yf.schritt_id]={s:'done',at:y};c.hist.push({t:yf.titel,s:'done',at:y})}save();chime('learn');toast('Super – ATLAS hat es notiert');rtPaint();return}
+ if(a==='no'){const w=b.closest('.rtask').querySelector('.rtwhy');if(w)w.hidden=false;return}
+ if(a==='why'&&yf){r.ask[y]='skip';r.obst.push({t:yf.titel,grund:b.dataset.v,at:y});const c=CP();if(yf.schritt_id&&c.res&&!c.fb[yf.schritt_id]){c.fb[yf.schritt_id]={s:'skip',at:y};c.hist.push({t:yf.titel,s:'skip',at:y})}save();toast('Notiert – ATLAS plant das ein');rtPaint();setTimeout(()=>{try{bsAuto(false)}catch(x){}},1500);return}},true);
+/* --- Sicherung fällig --- */
+function rtBackup(){if(S.kg.nodes.length<10)return'';const le=S.set.lastExport;if(le&&diffD(today(),le)<7)return'';return `<div class="banner blue"><div><b>Sicherung fällig</b><p>${le?'Letzte Sicherung vor '+diffD(today(),le)+' Tagen.':'Du hast noch nie gesichert.'} Löschst du das App-Symbol, sind sonst alle ${S.kg.nodes.length} Details weg.</p><button class="link" type="button" data-rtx="backup">Jetzt sichern</button></div></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rtx]');if(!b)return;e.preventDefault();e.stopPropagation();const dl=await cuse('downloads');if(!dl){toast('Export ist hier nicht verfügbar');return}try{await dl.save({filename:'ATLAS-Daten-'+today()+'.json',data:JSON.stringify(S,null,2)});S.set.lastExport=today();save();rtPaint();toast('Sicherung erstellt')}catch(x){if(x&&x.code!=='declined')toast('Export nicht möglich')}},true);
+try{window.__RT={RT,RTD,rtBrief,rtFocus,rtReview,rtRevApply,rtPhase,rtIcs,rtYesterday}}catch(e){}
+document.addEventListener('click',e=>{if(e.target.closest('#shX,#scrim')&&RT.rec){try{RT.rec.cancel()}catch(x){}RT.rec=null;RT.recOn=false}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&RT.rec){try{RT.rec.cancel()}catch(x){}RT.rec=null;RT.recOn=false}});
 
 const VIEWS={start:vStart,heute:vHeute,gespraech:vAtlas,plan:vPlan,einblicke:vEin,mehr:vMehr};
 function curView(){const k=(location.hash||'#start').slice(1);return k==='atlas'?'gespraech':(VIEWS[k]?k:'start')}
